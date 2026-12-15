@@ -10,11 +10,13 @@ import {structureTool} from "sanity/structure";
 import {presentationTool} from "sanity/presentation";
 
 // Go to https://www.sanity.io/docs/api-versioning to learn how API versioning works
-import {schemaTypes, singletonType} from "./sanity/schemaTypes";
+import {schemaNames, schemaTypes, singletonType, translatableTypes} from "./sanity/schemaTypes";
 import {structure} from "./sanity/structure";
 import {simplerColorInput} from "sanity-plugin-simpler-color-input";
 import {media} from "sanity-plugin-media";
 import {muxInput} from "sanity-plugin-mux-input";
+import {documentInternationalization} from "@sanity/document-internationalization";
+import {supportedLanguages} from "./i18n/languages";
 import {
   studioBasePath,
   studioTitle,
@@ -27,6 +29,10 @@ import {
 const singletonActions = new Set<string>(["publish", "discardChanges", "restore"]);
 
 const singletonTypes = new Set<string>([...singletonType]);
+
+const enabledTranslatableTypes = translatableTypes.filter((type) =>
+  (schemaNames as string[]).includes(type),
+);
 
 export default defineConfig({
   name: studioName,
@@ -64,5 +70,15 @@ export default defineConfig({
       enableSearch: true,
       showColorValue: true,
     }),
+    // Switches on once a translatable type exists in the schema (the plugin rejects
+    // unknown types and an empty list); `page` and `job` are added in step 2.
+    ...(enabledTranslatableTypes.length > 0
+      ? [
+          documentInternationalization({
+            supportedLanguages: supportedLanguages.map(({id, title}) => ({id, title})),
+            schemaTypes: enabledTranslatableTypes,
+          }),
+        ]
+      : []),
   ],
 });
