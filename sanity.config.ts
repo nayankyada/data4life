@@ -13,6 +13,7 @@ import {presentationTool} from "sanity/presentation";
 import {schemaNames, schemaTypes, singletonType, translatableTypes} from "./sanity/schemaTypes";
 import {structure} from "./sanity/structure";
 import {withSlugRedirects} from "./sanity/actions/publishWithRedirects";
+import {findTextTool} from "./sanity/tools/findText";
 import {simplerColorInput} from "sanity-plugin-simpler-color-input";
 import {media} from "sanity-plugin-media";
 import {muxInput} from "sanity-plugin-mux-input";
@@ -72,6 +73,8 @@ export default defineConfig({
       return input;
     },
   },
+  // Lists leftover mentions of a name, e.g. "D4L Collect" after the rename (lib/findText.ts)
+  tools: (tools) => [...tools, findTextTool],
   plugins: [
     structureTool({structure}),
     visionTool({defaultApiVersion: apiVersion}),

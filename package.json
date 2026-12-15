@@ -9,6 +9,8 @@
     "lint": "eslint",
     "format": "npx prettier . --write",
     "typegen": "sanity schema extract --enforce-required-fields && sanity typegen generate",
+    "seed": "sanity exec scripts/seed.ts --",
+    "find-text": "sanity exec scripts/find-text.ts --",
     "prebuild": "npm run typegen && npm run lint && npm run format",
     "postbuild": "next-sitemap"
   },
