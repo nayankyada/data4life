@@ -15,7 +15,7 @@ const pageRef = /* groq */ `
 /** Every language version of the current document (itself included), from translation.metadata. */
 const translationsField = /* groq */ `
   "translations": *[_type == "translation.metadata" && references(^._id)][0]
-    .translations[].value->{${pageRef}}
+    .translations[].value->{${pageRef}, "hidden": seo.noIndex == true}
 `;
 
 const linkFields = /* groq */ `
@@ -107,7 +107,8 @@ export const productDetailQuery = defineQuery(`
   *[_type == "productDetail" && language == $language && slug.current == $slug][0]{
     ${pageFields},
     summary,
-    logo
+    logo,
+    "parent": *[_type == "productsPage" && language == $language][0]{${pageRef}}
   }
 `);
 
@@ -119,7 +120,11 @@ export const jobDetailQuery = defineQuery(`
     employmentType,
     summary,
     applyUrl,
-    description[]{${richTextFields}}
+    country,
+    datePosted,
+    validThrough,
+    description[]{${richTextFields}},
+    "parent": *[_type == "jobsPage" && language == $language][0]{${pageRef}}
   }
 `);
 
@@ -148,9 +153,22 @@ export const settingsQuery = defineQuery(`
     "about": about[language == $language][0].value,
     "primaryColor": primaryColor.value,
     logo,
+    favicon,
     defaultSeoImage,
+    "defaultSeoDescription": defaultSeoDescription[language == $language][0].value,
+    socialProfiles,
+    twitterHandle,
     headerNavigation[]{${navItemFields}},
     footerNavigation[]{${navItemFields}}
+  }
+`);
+
+/** Every published page for the sitemap, except pages hidden from search engines. */
+export const sitemapQuery = defineQuery(`
+  *[_type in $types && defined(language) && seo.noIndex != true]{
+    ${pageRef},
+    _updatedAt,
+    ${translationsField}
   }
 `);
 

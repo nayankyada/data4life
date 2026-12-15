@@ -6,6 +6,9 @@ import {fetchContent} from "@/sanity/lib/fetch";
 import {sanityFetch} from "@/sanity/lib/live";
 import {pageMetadata} from "@/sanity/lib/pageMetadata";
 import {PageView} from "@/components/page/pageView";
+import {JsonLd} from "@/components/common/jsonLd";
+import {getSettings} from "@/sanity/lib/settings";
+import {productStructuredData} from "@/lib/structuredData";
 
 /**
  * Product details: /en/solutions/{slug}, /de/loesungen/{slug}. The slug comes from Sanity.
@@ -40,7 +43,12 @@ export default async function ProductDetailPage({params}: PageProps<"/[locale]/s
   const {locale, slug} = await params;
   setRequestLocale(locale);
 
-  const page = await load(locale, slug);
+  const [page, settings] = await Promise.all([load(locale, slug), getSettings(locale, false)]);
   if (!page) notFound();
-  return <PageView page={page} />;
+  return (
+    <>
+      <JsonLd data={productStructuredData(page, settings)} />
+      <PageView page={page} />
+    </>
+  );
 }

@@ -273,8 +273,10 @@ export type Seo = {
     media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
+    alt?: string;
     _type: "image";
   };
+  noIndex?: boolean;
 };
 
 export type Redirect = {
@@ -315,6 +317,13 @@ export type SiteSettings = {
     alt: string;
     _type: "image";
   };
+  favicon?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  };
   defaultSeoImage?: {
     asset?: SanityImageAssetReference;
     media?: unknown;
@@ -322,6 +331,9 @@ export type SiteSettings = {
     crop?: SanityImageCrop;
     _type: "image";
   };
+  defaultSeoDescription?: InternationalizedArrayText;
+  socialProfiles?: Array<string>;
+  twitterHandle?: string;
   headerNavigation?: ArrayOf<
     | HomeReference
     | AboutPageReference
@@ -339,6 +351,12 @@ export type SiteSettings = {
     | JobDetailReference
   >;
 };
+
+export type InternationalizedArrayText = Array<
+  {
+    _key: string;
+  } & InternationalizedArrayTextValue
+>;
 
 export type SanityImageCrop = {
   _type: "sanity.imageCrop";
@@ -361,12 +379,6 @@ export type SimplerColor = {
   label?: string;
   value?: string;
 };
-
-export type InternationalizedArrayText = Array<
-  {
-    _key: string;
-  } & InternationalizedArrayTextValue
->;
 
 export type TranslationMetadata = {
   _id: string;
@@ -407,10 +419,13 @@ export type JobDetail = {
   slug?: Slug;
   department?: string;
   location: string;
+  country: "DE" | "SG";
   employmentType?: "fullTime" | "partTime" | "workingStudent" | "internship";
   summary?: string;
   description?: BlockContent;
   applyUrl?: string;
+  datePosted: string;
+  validThrough?: string;
   seo?: Seo;
 };
 
@@ -793,10 +808,10 @@ export type AllSanitySchemaTypes =
   | Seo
   | Redirect
   | SiteSettings
+  | InternationalizedArrayText
   | SanityImageCrop
   | SanityImageHotspot
   | SimplerColor
-  | InternationalizedArrayText
   | TranslationMetadata
   | InternationalizedArrayReference
   | InternationalizedArrayReferenceValue
@@ -833,7 +848,7 @@ export type AllSanitySchemaTypes =
 
 // Source: sanity/lib/query.ts
 // Variable: homePageQuery
-// Query: *[_type == "home" && language == $language][0]{    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  seo,    sections[]{    ...,    _type == "hero" => {      actions[]{  _key,  linkType,  label,  url,  openInNewTab,  "page": page->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}}    },    _type == "callToAction" => {      action{  _key,  linkType,  label,  url,  openInNewTab,  "page": page->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}}    },    _type == "textWithImage" => {      body[]{  ...,  children[]{    ...,    _type == "productName" => {"name": product->name}  }}    },    _type == "productCards" => {      "cards": select(        count(cards) > 0 => cards[]{          _key,          "description": coalesce(description, product->summary),          "product": product->{    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  logo}        },        *[_type == "productDetail" && language == $language] | order(name asc){          "_key": _id,          "description": summary,          "product": {    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  logo}        }      )    },    _type == "jobList" => {      "jobs": *[_type == "jobDetail" && language == $language] | order(title asc){          _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,        department,        location,        employmentType,        summary      }    }  },    "translations": *[_type == "translation.metadata" && references(^._id)][0]    .translations[].value->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}}
+// Query: *[_type == "home" && language == $language][0]{    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  seo,    sections[]{    ...,    _type == "hero" => {      actions[]{  _key,  linkType,  label,  url,  openInNewTab,  "page": page->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}}    },    _type == "callToAction" => {      action{  _key,  linkType,  label,  url,  openInNewTab,  "page": page->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}}    },    _type == "textWithImage" => {      body[]{  ...,  children[]{    ...,    _type == "productName" => {"name": product->name}  }}    },    _type == "productCards" => {      "cards": select(        count(cards) > 0 => cards[]{          _key,          "description": coalesce(description, product->summary),          "product": product->{    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  logo}        },        *[_type == "productDetail" && language == $language] | order(name asc){          "_key": _id,          "description": summary,          "product": {    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  logo}        }      )    },    _type == "jobList" => {      "jobs": *[_type == "jobDetail" && language == $language] | order(title asc){          _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,        department,        location,        employmentType,        summary      }    }  },    "translations": *[_type == "translation.metadata" && references(^._id)][0]    .translations[].value->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current, "hidden": seo.noIndex == true}}
 export type HomePageQueryResult = {
   _id: string;
   _type: "home";
@@ -1106,6 +1121,7 @@ export type HomePageQueryResult = {
         language: string | null;
         title: string;
         slug: null;
+        hidden: boolean | false;
       }
     | {
         _id: string;
@@ -1113,6 +1129,7 @@ export type HomePageQueryResult = {
         language: string | null;
         title: string;
         slug: null;
+        hidden: boolean | false;
       }
     | {
         _id: string;
@@ -1120,6 +1137,7 @@ export type HomePageQueryResult = {
         language: string | null;
         title: string;
         slug: string | null;
+        hidden: boolean | false;
       }
     | {
         _id: string;
@@ -1127,6 +1145,7 @@ export type HomePageQueryResult = {
         language: string | null;
         title: string;
         slug: null;
+        hidden: boolean | false;
       }
     | {
         _id: string;
@@ -1134,6 +1153,7 @@ export type HomePageQueryResult = {
         language: string | null;
         title: string;
         slug: string | null;
+        hidden: boolean | false;
       }
     | {
         _id: string;
@@ -1141,6 +1161,7 @@ export type HomePageQueryResult = {
         language: string | null;
         title: string;
         slug: null;
+        hidden: boolean | false;
       }
     | null
   > | null;
@@ -1148,7 +1169,7 @@ export type HomePageQueryResult = {
 
 // Source: sanity/lib/query.ts
 // Variable: aboutPageQuery
-// Query: *[_type == "aboutPage" && language == $language][0]{    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  seo,    sections[]{    ...,    _type == "hero" => {      actions[]{  _key,  linkType,  label,  url,  openInNewTab,  "page": page->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}}    },    _type == "callToAction" => {      action{  _key,  linkType,  label,  url,  openInNewTab,  "page": page->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}}    },    _type == "textWithImage" => {      body[]{  ...,  children[]{    ...,    _type == "productName" => {"name": product->name}  }}    },    _type == "productCards" => {      "cards": select(        count(cards) > 0 => cards[]{          _key,          "description": coalesce(description, product->summary),          "product": product->{    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  logo}        },        *[_type == "productDetail" && language == $language] | order(name asc){          "_key": _id,          "description": summary,          "product": {    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  logo}        }      )    },    _type == "jobList" => {      "jobs": *[_type == "jobDetail" && language == $language] | order(title asc){          _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,        department,        location,        employmentType,        summary      }    }  },    "translations": *[_type == "translation.metadata" && references(^._id)][0]    .translations[].value->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}}
+// Query: *[_type == "aboutPage" && language == $language][0]{    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  seo,    sections[]{    ...,    _type == "hero" => {      actions[]{  _key,  linkType,  label,  url,  openInNewTab,  "page": page->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}}    },    _type == "callToAction" => {      action{  _key,  linkType,  label,  url,  openInNewTab,  "page": page->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}}    },    _type == "textWithImage" => {      body[]{  ...,  children[]{    ...,    _type == "productName" => {"name": product->name}  }}    },    _type == "productCards" => {      "cards": select(        count(cards) > 0 => cards[]{          _key,          "description": coalesce(description, product->summary),          "product": product->{    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  logo}        },        *[_type == "productDetail" && language == $language] | order(name asc){          "_key": _id,          "description": summary,          "product": {    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  logo}        }      )    },    _type == "jobList" => {      "jobs": *[_type == "jobDetail" && language == $language] | order(title asc){          _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,        department,        location,        employmentType,        summary      }    }  },    "translations": *[_type == "translation.metadata" && references(^._id)][0]    .translations[].value->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current, "hidden": seo.noIndex == true}}
 export type AboutPageQueryResult = {
   _id: string;
   _type: "aboutPage";
@@ -1421,6 +1442,7 @@ export type AboutPageQueryResult = {
         language: string | null;
         title: string;
         slug: null;
+        hidden: boolean | false;
       }
     | {
         _id: string;
@@ -1428,6 +1450,7 @@ export type AboutPageQueryResult = {
         language: string | null;
         title: string;
         slug: null;
+        hidden: boolean | false;
       }
     | {
         _id: string;
@@ -1435,6 +1458,7 @@ export type AboutPageQueryResult = {
         language: string | null;
         title: string;
         slug: string | null;
+        hidden: boolean | false;
       }
     | {
         _id: string;
@@ -1442,6 +1466,7 @@ export type AboutPageQueryResult = {
         language: string | null;
         title: string;
         slug: null;
+        hidden: boolean | false;
       }
     | {
         _id: string;
@@ -1449,6 +1474,7 @@ export type AboutPageQueryResult = {
         language: string | null;
         title: string;
         slug: string | null;
+        hidden: boolean | false;
       }
     | {
         _id: string;
@@ -1456,6 +1482,7 @@ export type AboutPageQueryResult = {
         language: string | null;
         title: string;
         slug: null;
+        hidden: boolean | false;
       }
     | null
   > | null;
@@ -1463,7 +1490,7 @@ export type AboutPageQueryResult = {
 
 // Source: sanity/lib/query.ts
 // Variable: productsPageQuery
-// Query: *[_type == "productsPage" && language == $language][0]{    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  seo,    sections[]{    ...,    _type == "hero" => {      actions[]{  _key,  linkType,  label,  url,  openInNewTab,  "page": page->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}}    },    _type == "callToAction" => {      action{  _key,  linkType,  label,  url,  openInNewTab,  "page": page->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}}    },    _type == "textWithImage" => {      body[]{  ...,  children[]{    ...,    _type == "productName" => {"name": product->name}  }}    },    _type == "productCards" => {      "cards": select(        count(cards) > 0 => cards[]{          _key,          "description": coalesce(description, product->summary),          "product": product->{    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  logo}        },        *[_type == "productDetail" && language == $language] | order(name asc){          "_key": _id,          "description": summary,          "product": {    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  logo}        }      )    },    _type == "jobList" => {      "jobs": *[_type == "jobDetail" && language == $language] | order(title asc){          _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,        department,        location,        employmentType,        summary      }    }  },    "translations": *[_type == "translation.metadata" && references(^._id)][0]    .translations[].value->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}}
+// Query: *[_type == "productsPage" && language == $language][0]{    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  seo,    sections[]{    ...,    _type == "hero" => {      actions[]{  _key,  linkType,  label,  url,  openInNewTab,  "page": page->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}}    },    _type == "callToAction" => {      action{  _key,  linkType,  label,  url,  openInNewTab,  "page": page->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}}    },    _type == "textWithImage" => {      body[]{  ...,  children[]{    ...,    _type == "productName" => {"name": product->name}  }}    },    _type == "productCards" => {      "cards": select(        count(cards) > 0 => cards[]{          _key,          "description": coalesce(description, product->summary),          "product": product->{    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  logo}        },        *[_type == "productDetail" && language == $language] | order(name asc){          "_key": _id,          "description": summary,          "product": {    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  logo}        }      )    },    _type == "jobList" => {      "jobs": *[_type == "jobDetail" && language == $language] | order(title asc){          _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,        department,        location,        employmentType,        summary      }    }  },    "translations": *[_type == "translation.metadata" && references(^._id)][0]    .translations[].value->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current, "hidden": seo.noIndex == true}}
 export type ProductsPageQueryResult = {
   _id: string;
   _type: "productsPage";
@@ -1736,6 +1763,7 @@ export type ProductsPageQueryResult = {
         language: string | null;
         title: string;
         slug: null;
+        hidden: boolean | false;
       }
     | {
         _id: string;
@@ -1743,6 +1771,7 @@ export type ProductsPageQueryResult = {
         language: string | null;
         title: string;
         slug: null;
+        hidden: boolean | false;
       }
     | {
         _id: string;
@@ -1750,6 +1779,7 @@ export type ProductsPageQueryResult = {
         language: string | null;
         title: string;
         slug: string | null;
+        hidden: boolean | false;
       }
     | {
         _id: string;
@@ -1757,6 +1787,7 @@ export type ProductsPageQueryResult = {
         language: string | null;
         title: string;
         slug: null;
+        hidden: boolean | false;
       }
     | {
         _id: string;
@@ -1764,6 +1795,7 @@ export type ProductsPageQueryResult = {
         language: string | null;
         title: string;
         slug: string | null;
+        hidden: boolean | false;
       }
     | {
         _id: string;
@@ -1771,6 +1803,7 @@ export type ProductsPageQueryResult = {
         language: string | null;
         title: string;
         slug: null;
+        hidden: boolean | false;
       }
     | null
   > | null;
@@ -1778,7 +1811,7 @@ export type ProductsPageQueryResult = {
 
 // Source: sanity/lib/query.ts
 // Variable: jobsPageQuery
-// Query: *[_type == "jobsPage" && language == $language][0]{    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  seo,    sections[]{    ...,    _type == "hero" => {      actions[]{  _key,  linkType,  label,  url,  openInNewTab,  "page": page->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}}    },    _type == "callToAction" => {      action{  _key,  linkType,  label,  url,  openInNewTab,  "page": page->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}}    },    _type == "textWithImage" => {      body[]{  ...,  children[]{    ...,    _type == "productName" => {"name": product->name}  }}    },    _type == "productCards" => {      "cards": select(        count(cards) > 0 => cards[]{          _key,          "description": coalesce(description, product->summary),          "product": product->{    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  logo}        },        *[_type == "productDetail" && language == $language] | order(name asc){          "_key": _id,          "description": summary,          "product": {    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  logo}        }      )    },    _type == "jobList" => {      "jobs": *[_type == "jobDetail" && language == $language] | order(title asc){          _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,        department,        location,        employmentType,        summary      }    }  },    "translations": *[_type == "translation.metadata" && references(^._id)][0]    .translations[].value->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}}
+// Query: *[_type == "jobsPage" && language == $language][0]{    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  seo,    sections[]{    ...,    _type == "hero" => {      actions[]{  _key,  linkType,  label,  url,  openInNewTab,  "page": page->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}}    },    _type == "callToAction" => {      action{  _key,  linkType,  label,  url,  openInNewTab,  "page": page->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}}    },    _type == "textWithImage" => {      body[]{  ...,  children[]{    ...,    _type == "productName" => {"name": product->name}  }}    },    _type == "productCards" => {      "cards": select(        count(cards) > 0 => cards[]{          _key,          "description": coalesce(description, product->summary),          "product": product->{    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  logo}        },        *[_type == "productDetail" && language == $language] | order(name asc){          "_key": _id,          "description": summary,          "product": {    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  logo}        }      )    },    _type == "jobList" => {      "jobs": *[_type == "jobDetail" && language == $language] | order(title asc){          _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,        department,        location,        employmentType,        summary      }    }  },    "translations": *[_type == "translation.metadata" && references(^._id)][0]    .translations[].value->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current, "hidden": seo.noIndex == true}}
 export type JobsPageQueryResult = {
   _id: string;
   _type: "jobsPage";
@@ -2051,6 +2084,7 @@ export type JobsPageQueryResult = {
         language: string | null;
         title: string;
         slug: null;
+        hidden: boolean | false;
       }
     | {
         _id: string;
@@ -2058,6 +2092,7 @@ export type JobsPageQueryResult = {
         language: string | null;
         title: string;
         slug: null;
+        hidden: boolean | false;
       }
     | {
         _id: string;
@@ -2065,6 +2100,7 @@ export type JobsPageQueryResult = {
         language: string | null;
         title: string;
         slug: string | null;
+        hidden: boolean | false;
       }
     | {
         _id: string;
@@ -2072,6 +2108,7 @@ export type JobsPageQueryResult = {
         language: string | null;
         title: string;
         slug: null;
+        hidden: boolean | false;
       }
     | {
         _id: string;
@@ -2079,6 +2116,7 @@ export type JobsPageQueryResult = {
         language: string | null;
         title: string;
         slug: string | null;
+        hidden: boolean | false;
       }
     | {
         _id: string;
@@ -2086,6 +2124,7 @@ export type JobsPageQueryResult = {
         language: string | null;
         title: string;
         slug: null;
+        hidden: boolean | false;
       }
     | null
   > | null;
@@ -2093,7 +2132,7 @@ export type JobsPageQueryResult = {
 
 // Source: sanity/lib/query.ts
 // Variable: productDetailQuery
-// Query: *[_type == "productDetail" && language == $language && slug.current == $slug][0]{        _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  seo,    sections[]{    ...,    _type == "hero" => {      actions[]{  _key,  linkType,  label,  url,  openInNewTab,  "page": page->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}}    },    _type == "callToAction" => {      action{  _key,  linkType,  label,  url,  openInNewTab,  "page": page->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}}    },    _type == "textWithImage" => {      body[]{  ...,  children[]{    ...,    _type == "productName" => {"name": product->name}  }}    },    _type == "productCards" => {      "cards": select(        count(cards) > 0 => cards[]{          _key,          "description": coalesce(description, product->summary),          "product": product->{    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  logo}        },        *[_type == "productDetail" && language == $language] | order(name asc){          "_key": _id,          "description": summary,          "product": {    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  logo}        }      )    },    _type == "jobList" => {      "jobs": *[_type == "jobDetail" && language == $language] | order(title asc){          _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,        department,        location,        employmentType,        summary      }    }  },    "translations": *[_type == "translation.metadata" && references(^._id)][0]    .translations[].value->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current},    summary,    logo  }
+// Query: *[_type == "productDetail" && language == $language && slug.current == $slug][0]{        _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  seo,    sections[]{    ...,    _type == "hero" => {      actions[]{  _key,  linkType,  label,  url,  openInNewTab,  "page": page->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}}    },    _type == "callToAction" => {      action{  _key,  linkType,  label,  url,  openInNewTab,  "page": page->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}}    },    _type == "textWithImage" => {      body[]{  ...,  children[]{    ...,    _type == "productName" => {"name": product->name}  }}    },    _type == "productCards" => {      "cards": select(        count(cards) > 0 => cards[]{          _key,          "description": coalesce(description, product->summary),          "product": product->{    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  logo}        },        *[_type == "productDetail" && language == $language] | order(name asc){          "_key": _id,          "description": summary,          "product": {    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  logo}        }      )    },    _type == "jobList" => {      "jobs": *[_type == "jobDetail" && language == $language] | order(title asc){          _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,        department,        location,        employmentType,        summary      }    }  },    "translations": *[_type == "translation.metadata" && references(^._id)][0]    .translations[].value->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current, "hidden": seo.noIndex == true},    summary,    logo,    "parent": *[_type == "productsPage" && language == $language][0]{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}  }
 export type ProductDetailQueryResult = {
   _id: string;
   _type: "productDetail";
@@ -2366,6 +2405,7 @@ export type ProductDetailQueryResult = {
         language: string | null;
         title: string;
         slug: null;
+        hidden: boolean | false;
       }
     | {
         _id: string;
@@ -2373,6 +2413,7 @@ export type ProductDetailQueryResult = {
         language: string | null;
         title: string;
         slug: null;
+        hidden: boolean | false;
       }
     | {
         _id: string;
@@ -2380,6 +2421,7 @@ export type ProductDetailQueryResult = {
         language: string | null;
         title: string;
         slug: string | null;
+        hidden: boolean | false;
       }
     | {
         _id: string;
@@ -2387,6 +2429,7 @@ export type ProductDetailQueryResult = {
         language: string | null;
         title: string;
         slug: null;
+        hidden: boolean | false;
       }
     | {
         _id: string;
@@ -2394,6 +2437,7 @@ export type ProductDetailQueryResult = {
         language: string | null;
         title: string;
         slug: string | null;
+        hidden: boolean | false;
       }
     | {
         _id: string;
@@ -2401,6 +2445,7 @@ export type ProductDetailQueryResult = {
         language: string | null;
         title: string;
         slug: null;
+        hidden: boolean | false;
       }
     | null
   > | null;
@@ -2413,11 +2458,18 @@ export type ProductDetailQueryResult = {
     alt: string;
     _type: "image";
   } | null;
+  parent: {
+    _id: string;
+    _type: "productsPage";
+    language: string | null;
+    title: string;
+    slug: null;
+  } | null;
 } | null;
 
 // Source: sanity/lib/query.ts
 // Variable: jobDetailQuery
-// Query: *[_type == "jobDetail" && language == $language && slug.current == $slug][0]{        _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  seo,    sections[]{    ...,    _type == "hero" => {      actions[]{  _key,  linkType,  label,  url,  openInNewTab,  "page": page->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}}    },    _type == "callToAction" => {      action{  _key,  linkType,  label,  url,  openInNewTab,  "page": page->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}}    },    _type == "textWithImage" => {      body[]{  ...,  children[]{    ...,    _type == "productName" => {"name": product->name}  }}    },    _type == "productCards" => {      "cards": select(        count(cards) > 0 => cards[]{          _key,          "description": coalesce(description, product->summary),          "product": product->{    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  logo}        },        *[_type == "productDetail" && language == $language] | order(name asc){          "_key": _id,          "description": summary,          "product": {    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  logo}        }      )    },    _type == "jobList" => {      "jobs": *[_type == "jobDetail" && language == $language] | order(title asc){          _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,        department,        location,        employmentType,        summary      }    }  },    "translations": *[_type == "translation.metadata" && references(^._id)][0]    .translations[].value->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current},    department,    location,    employmentType,    summary,    applyUrl,    description[]{  ...,  children[]{    ...,    _type == "productName" => {"name": product->name}  }}  }
+// Query: *[_type == "jobDetail" && language == $language && slug.current == $slug][0]{        _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  seo,    sections[]{    ...,    _type == "hero" => {      actions[]{  _key,  linkType,  label,  url,  openInNewTab,  "page": page->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}}    },    _type == "callToAction" => {      action{  _key,  linkType,  label,  url,  openInNewTab,  "page": page->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}}    },    _type == "textWithImage" => {      body[]{  ...,  children[]{    ...,    _type == "productName" => {"name": product->name}  }}    },    _type == "productCards" => {      "cards": select(        count(cards) > 0 => cards[]{          _key,          "description": coalesce(description, product->summary),          "product": product->{    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  logo}        },        *[_type == "productDetail" && language == $language] | order(name asc){          "_key": _id,          "description": summary,          "product": {    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  logo}        }      )    },    _type == "jobList" => {      "jobs": *[_type == "jobDetail" && language == $language] | order(title asc){          _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,        department,        location,        employmentType,        summary      }    }  },    "translations": *[_type == "translation.metadata" && references(^._id)][0]    .translations[].value->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current, "hidden": seo.noIndex == true},    department,    location,    employmentType,    summary,    applyUrl,    country,    datePosted,    validThrough,    description[]{  ...,  children[]{    ...,    _type == "productName" => {"name": product->name}  }},    "parent": *[_type == "jobsPage" && language == $language][0]{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}  }
 export type JobDetailQueryResult = {
   _id: string;
   _type: "jobDetail";
@@ -2433,6 +2485,7 @@ export type JobDetailQueryResult = {
         language: string | null;
         title: string;
         slug: null;
+        hidden: boolean | false;
       }
     | {
         _id: string;
@@ -2440,6 +2493,7 @@ export type JobDetailQueryResult = {
         language: string | null;
         title: string;
         slug: null;
+        hidden: boolean | false;
       }
     | {
         _id: string;
@@ -2447,6 +2501,7 @@ export type JobDetailQueryResult = {
         language: string | null;
         title: string;
         slug: string | null;
+        hidden: boolean | false;
       }
     | {
         _id: string;
@@ -2454,6 +2509,7 @@ export type JobDetailQueryResult = {
         language: string | null;
         title: string;
         slug: null;
+        hidden: boolean | false;
       }
     | {
         _id: string;
@@ -2461,6 +2517,7 @@ export type JobDetailQueryResult = {
         language: string | null;
         title: string;
         slug: string | null;
+        hidden: boolean | false;
       }
     | {
         _id: string;
@@ -2468,6 +2525,7 @@ export type JobDetailQueryResult = {
         language: string | null;
         title: string;
         slug: null;
+        hidden: boolean | false;
       }
     | null
   > | null;
@@ -2476,6 +2534,9 @@ export type JobDetailQueryResult = {
   employmentType: "fullTime" | "internship" | "partTime" | "workingStudent" | null;
   summary: string | null;
   applyUrl: string | null;
+  country: "DE" | "SG";
+  datePosted: string;
+  validThrough: string | null;
   description: Array<
     | {
         children: Array<
@@ -2519,6 +2580,13 @@ export type JobDetailQueryResult = {
         children: null;
       }
   > | null;
+  parent: {
+    _id: string;
+    _type: "jobsPage";
+    language: string | null;
+    title: string;
+    slug: null;
+  } | null;
 } | null;
 
 // Source: sanity/lib/query.ts
@@ -2533,7 +2601,7 @@ export type JobSlugsQueryResult = Array<string | null>;
 
 // Source: sanity/lib/query.ts
 // Variable: settingsQuery
-// Query: *[_type == "siteSettings" && _id == "siteSettings"][0]{    organisationName,    "about": about[language == $language][0].value,    "primaryColor": primaryColor.value,    logo,    defaultSeoImage,    headerNavigation[]{  _key,  "page": @->{      _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,      "translations": *[_type == "translation.metadata" && references(^._id)][0]    .translations[].value->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}  }},    footerNavigation[]{  _key,  "page": @->{      _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,      "translations": *[_type == "translation.metadata" && references(^._id)][0]    .translations[].value->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}  }}  }
+// Query: *[_type == "siteSettings" && _id == "siteSettings"][0]{    organisationName,    "about": about[language == $language][0].value,    "primaryColor": primaryColor.value,    logo,    favicon,    defaultSeoImage,    "defaultSeoDescription": defaultSeoDescription[language == $language][0].value,    socialProfiles,    twitterHandle,    headerNavigation[]{  _key,  "page": @->{      _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,      "translations": *[_type == "translation.metadata" && references(^._id)][0]    .translations[].value->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current, "hidden": seo.noIndex == true}  }},    footerNavigation[]{  _key,  "page": @->{      _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,      "translations": *[_type == "translation.metadata" && references(^._id)][0]    .translations[].value->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current, "hidden": seo.noIndex == true}  }}  }
 export type SettingsQueryResult = {
   organisationName: string;
   about: string | null;
@@ -2546,6 +2614,13 @@ export type SettingsQueryResult = {
     alt: string;
     _type: "image";
   };
+  favicon: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  } | null;
   defaultSeoImage: {
     asset?: SanityImageAssetReference;
     media?: unknown;
@@ -2553,6 +2628,9 @@ export type SettingsQueryResult = {
     crop?: SanityImageCrop;
     _type: "image";
   } | null;
+  defaultSeoDescription: string | null;
+  socialProfiles: Array<string> | null;
+  twitterHandle: string | null;
   headerNavigation: Array<
     | {
         _key: null;
@@ -2569,6 +2647,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -2576,6 +2655,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -2583,6 +2663,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -2590,6 +2671,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -2597,6 +2679,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -2604,6 +2687,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | null
           > | null;
@@ -2624,6 +2708,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -2631,6 +2716,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -2638,6 +2724,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -2645,6 +2732,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -2652,6 +2740,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -2659,6 +2748,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | null
           > | null;
@@ -2679,6 +2769,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -2686,6 +2777,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -2693,6 +2785,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -2700,6 +2793,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -2707,6 +2801,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -2714,6 +2809,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | null
           > | null;
@@ -2734,6 +2830,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -2741,6 +2838,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -2748,6 +2846,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -2755,6 +2854,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -2762,6 +2862,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -2769,6 +2870,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | null
           > | null;
@@ -2789,6 +2891,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -2796,6 +2899,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -2803,6 +2907,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -2810,6 +2915,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -2817,6 +2923,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -2824,6 +2931,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | null
           > | null;
@@ -2844,6 +2952,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -2851,6 +2960,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -2858,6 +2968,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -2865,6 +2976,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -2872,6 +2984,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -2879,6 +2992,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | null
           > | null;
@@ -2901,6 +3015,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -2908,6 +3023,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -2915,6 +3031,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -2922,6 +3039,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -2929,6 +3047,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -2936,6 +3055,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | null
           > | null;
@@ -2956,6 +3076,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -2963,6 +3084,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -2970,6 +3092,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -2977,6 +3100,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -2984,6 +3108,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -2991,6 +3116,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | null
           > | null;
@@ -3011,6 +3137,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -3018,6 +3145,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -3025,6 +3153,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -3032,6 +3161,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -3039,6 +3169,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -3046,6 +3177,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | null
           > | null;
@@ -3066,6 +3198,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -3073,6 +3206,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -3080,6 +3214,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -3087,6 +3222,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -3094,6 +3230,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -3101,6 +3238,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | null
           > | null;
@@ -3121,6 +3259,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -3128,6 +3267,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -3135,6 +3275,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -3142,6 +3283,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -3149,6 +3291,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -3156,6 +3299,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | null
           > | null;
@@ -3176,6 +3320,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -3183,6 +3328,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -3190,6 +3336,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -3197,6 +3344,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -3204,6 +3352,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
+                hidden: boolean | false;
               }
             | {
                 _id: string;
@@ -3211,6 +3360,7 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
+                hidden: boolean | false;
               }
             | null
           > | null;
@@ -3218,6 +3368,366 @@ export type SettingsQueryResult = {
       }
   > | null;
 } | null;
+
+// Source: sanity/lib/query.ts
+// Variable: sitemapQuery
+// Query: *[_type in $types && defined(language) && seo.noIndex != true]{      _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,    _updatedAt,      "translations": *[_type == "translation.metadata" && references(^._id)][0]    .translations[].value->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current, "hidden": seo.noIndex == true}  }
+export type SitemapQueryResult = Array<
+  | {
+      _id: string;
+      _type: "aboutPage";
+      language: string | null;
+      title: string;
+      slug: null;
+      _updatedAt: string;
+      translations: Array<
+        | {
+            _id: string;
+            _type: "aboutPage";
+            language: string | null;
+            title: string;
+            slug: null;
+            hidden: boolean | false;
+          }
+        | {
+            _id: string;
+            _type: "home";
+            language: string | null;
+            title: string;
+            slug: null;
+            hidden: boolean | false;
+          }
+        | {
+            _id: string;
+            _type: "jobDetail";
+            language: string | null;
+            title: string;
+            slug: string | null;
+            hidden: boolean | false;
+          }
+        | {
+            _id: string;
+            _type: "jobsPage";
+            language: string | null;
+            title: string;
+            slug: null;
+            hidden: boolean | false;
+          }
+        | {
+            _id: string;
+            _type: "productDetail";
+            language: string | null;
+            title: string;
+            slug: string | null;
+            hidden: boolean | false;
+          }
+        | {
+            _id: string;
+            _type: "productsPage";
+            language: string | null;
+            title: string;
+            slug: null;
+            hidden: boolean | false;
+          }
+        | null
+      > | null;
+    }
+  | {
+      _id: string;
+      _type: "home";
+      language: string | null;
+      title: string;
+      slug: null;
+      _updatedAt: string;
+      translations: Array<
+        | {
+            _id: string;
+            _type: "aboutPage";
+            language: string | null;
+            title: string;
+            slug: null;
+            hidden: boolean | false;
+          }
+        | {
+            _id: string;
+            _type: "home";
+            language: string | null;
+            title: string;
+            slug: null;
+            hidden: boolean | false;
+          }
+        | {
+            _id: string;
+            _type: "jobDetail";
+            language: string | null;
+            title: string;
+            slug: string | null;
+            hidden: boolean | false;
+          }
+        | {
+            _id: string;
+            _type: "jobsPage";
+            language: string | null;
+            title: string;
+            slug: null;
+            hidden: boolean | false;
+          }
+        | {
+            _id: string;
+            _type: "productDetail";
+            language: string | null;
+            title: string;
+            slug: string | null;
+            hidden: boolean | false;
+          }
+        | {
+            _id: string;
+            _type: "productsPage";
+            language: string | null;
+            title: string;
+            slug: null;
+            hidden: boolean | false;
+          }
+        | null
+      > | null;
+    }
+  | {
+      _id: string;
+      _type: "jobDetail";
+      language: string | null;
+      title: string;
+      slug: string | null;
+      _updatedAt: string;
+      translations: Array<
+        | {
+            _id: string;
+            _type: "aboutPage";
+            language: string | null;
+            title: string;
+            slug: null;
+            hidden: boolean | false;
+          }
+        | {
+            _id: string;
+            _type: "home";
+            language: string | null;
+            title: string;
+            slug: null;
+            hidden: boolean | false;
+          }
+        | {
+            _id: string;
+            _type: "jobDetail";
+            language: string | null;
+            title: string;
+            slug: string | null;
+            hidden: boolean | false;
+          }
+        | {
+            _id: string;
+            _type: "jobsPage";
+            language: string | null;
+            title: string;
+            slug: null;
+            hidden: boolean | false;
+          }
+        | {
+            _id: string;
+            _type: "productDetail";
+            language: string | null;
+            title: string;
+            slug: string | null;
+            hidden: boolean | false;
+          }
+        | {
+            _id: string;
+            _type: "productsPage";
+            language: string | null;
+            title: string;
+            slug: null;
+            hidden: boolean | false;
+          }
+        | null
+      > | null;
+    }
+  | {
+      _id: string;
+      _type: "jobsPage";
+      language: string | null;
+      title: string;
+      slug: null;
+      _updatedAt: string;
+      translations: Array<
+        | {
+            _id: string;
+            _type: "aboutPage";
+            language: string | null;
+            title: string;
+            slug: null;
+            hidden: boolean | false;
+          }
+        | {
+            _id: string;
+            _type: "home";
+            language: string | null;
+            title: string;
+            slug: null;
+            hidden: boolean | false;
+          }
+        | {
+            _id: string;
+            _type: "jobDetail";
+            language: string | null;
+            title: string;
+            slug: string | null;
+            hidden: boolean | false;
+          }
+        | {
+            _id: string;
+            _type: "jobsPage";
+            language: string | null;
+            title: string;
+            slug: null;
+            hidden: boolean | false;
+          }
+        | {
+            _id: string;
+            _type: "productDetail";
+            language: string | null;
+            title: string;
+            slug: string | null;
+            hidden: boolean | false;
+          }
+        | {
+            _id: string;
+            _type: "productsPage";
+            language: string | null;
+            title: string;
+            slug: null;
+            hidden: boolean | false;
+          }
+        | null
+      > | null;
+    }
+  | {
+      _id: string;
+      _type: "productDetail";
+      language: string | null;
+      title: string;
+      slug: string | null;
+      _updatedAt: string;
+      translations: Array<
+        | {
+            _id: string;
+            _type: "aboutPage";
+            language: string | null;
+            title: string;
+            slug: null;
+            hidden: boolean | false;
+          }
+        | {
+            _id: string;
+            _type: "home";
+            language: string | null;
+            title: string;
+            slug: null;
+            hidden: boolean | false;
+          }
+        | {
+            _id: string;
+            _type: "jobDetail";
+            language: string | null;
+            title: string;
+            slug: string | null;
+            hidden: boolean | false;
+          }
+        | {
+            _id: string;
+            _type: "jobsPage";
+            language: string | null;
+            title: string;
+            slug: null;
+            hidden: boolean | false;
+          }
+        | {
+            _id: string;
+            _type: "productDetail";
+            language: string | null;
+            title: string;
+            slug: string | null;
+            hidden: boolean | false;
+          }
+        | {
+            _id: string;
+            _type: "productsPage";
+            language: string | null;
+            title: string;
+            slug: null;
+            hidden: boolean | false;
+          }
+        | null
+      > | null;
+    }
+  | {
+      _id: string;
+      _type: "productsPage";
+      language: string | null;
+      title: string;
+      slug: null;
+      _updatedAt: string;
+      translations: Array<
+        | {
+            _id: string;
+            _type: "aboutPage";
+            language: string | null;
+            title: string;
+            slug: null;
+            hidden: boolean | false;
+          }
+        | {
+            _id: string;
+            _type: "home";
+            language: string | null;
+            title: string;
+            slug: null;
+            hidden: boolean | false;
+          }
+        | {
+            _id: string;
+            _type: "jobDetail";
+            language: string | null;
+            title: string;
+            slug: string | null;
+            hidden: boolean | false;
+          }
+        | {
+            _id: string;
+            _type: "jobsPage";
+            language: string | null;
+            title: string;
+            slug: null;
+            hidden: boolean | false;
+          }
+        | {
+            _id: string;
+            _type: "productDetail";
+            language: string | null;
+            title: string;
+            slug: string | null;
+            hidden: boolean | false;
+          }
+        | {
+            _id: string;
+            _type: "productsPage";
+            language: string | null;
+            title: string;
+            slug: null;
+            hidden: boolean | false;
+          }
+        | null
+      > | null;
+    }
+>;
 
 // Source: sanity/lib/query.ts
 // Variable: redirectsQuery
@@ -3277,15 +3787,16 @@ export type RedirectsQueryResult = Array<{
 import "@sanity/client";
 declare module "@sanity/client" {
   interface SanityQueries {
-    '\n  *[_type == "home" && language == $language][0]{\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  seo,\n  \n  sections[]{\n    ...,\n    _type == "hero" => {\n      actions[]{\n  _key,\n  linkType,\n  label,\n  url,\n  openInNewTab,\n  "page": page->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n}\n    },\n    _type == "callToAction" => {\n      action{\n  _key,\n  linkType,\n  label,\n  url,\n  openInNewTab,\n  "page": page->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n}\n    },\n    _type == "textWithImage" => {\n      body[]{\n  ...,\n  children[]{\n    ...,\n    _type == "productName" => {"name": product->name}\n  }\n}\n    },\n    _type == "productCards" => {\n      "cards": select(\n        count(cards) > 0 => cards[]{\n          _key,\n          "description": coalesce(description, product->summary),\n          "product": product->{\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  logo\n}\n        },\n        *[_type == "productDetail" && language == $language] | order(name asc){\n          "_key": _id,\n          "description": summary,\n          "product": {\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  logo\n}\n        }\n      )\n    },\n    _type == "jobList" => {\n      "jobs": *[_type == "jobDetail" && language == $language] | order(title asc){\n        \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n        department,\n        location,\n        employmentType,\n        summary\n      }\n    }\n  }\n,\n  \n  "translations": *[_type == "translation.metadata" && references(^._id)][0]\n    .translations[].value->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n\n}\n': HomePageQueryResult;
-    '\n  *[_type == "aboutPage" && language == $language][0]{\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  seo,\n  \n  sections[]{\n    ...,\n    _type == "hero" => {\n      actions[]{\n  _key,\n  linkType,\n  label,\n  url,\n  openInNewTab,\n  "page": page->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n}\n    },\n    _type == "callToAction" => {\n      action{\n  _key,\n  linkType,\n  label,\n  url,\n  openInNewTab,\n  "page": page->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n}\n    },\n    _type == "textWithImage" => {\n      body[]{\n  ...,\n  children[]{\n    ...,\n    _type == "productName" => {"name": product->name}\n  }\n}\n    },\n    _type == "productCards" => {\n      "cards": select(\n        count(cards) > 0 => cards[]{\n          _key,\n          "description": coalesce(description, product->summary),\n          "product": product->{\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  logo\n}\n        },\n        *[_type == "productDetail" && language == $language] | order(name asc){\n          "_key": _id,\n          "description": summary,\n          "product": {\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  logo\n}\n        }\n      )\n    },\n    _type == "jobList" => {\n      "jobs": *[_type == "jobDetail" && language == $language] | order(title asc){\n        \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n        department,\n        location,\n        employmentType,\n        summary\n      }\n    }\n  }\n,\n  \n  "translations": *[_type == "translation.metadata" && references(^._id)][0]\n    .translations[].value->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n\n}\n': AboutPageQueryResult;
-    '\n  *[_type == "productsPage" && language == $language][0]{\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  seo,\n  \n  sections[]{\n    ...,\n    _type == "hero" => {\n      actions[]{\n  _key,\n  linkType,\n  label,\n  url,\n  openInNewTab,\n  "page": page->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n}\n    },\n    _type == "callToAction" => {\n      action{\n  _key,\n  linkType,\n  label,\n  url,\n  openInNewTab,\n  "page": page->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n}\n    },\n    _type == "textWithImage" => {\n      body[]{\n  ...,\n  children[]{\n    ...,\n    _type == "productName" => {"name": product->name}\n  }\n}\n    },\n    _type == "productCards" => {\n      "cards": select(\n        count(cards) > 0 => cards[]{\n          _key,\n          "description": coalesce(description, product->summary),\n          "product": product->{\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  logo\n}\n        },\n        *[_type == "productDetail" && language == $language] | order(name asc){\n          "_key": _id,\n          "description": summary,\n          "product": {\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  logo\n}\n        }\n      )\n    },\n    _type == "jobList" => {\n      "jobs": *[_type == "jobDetail" && language == $language] | order(title asc){\n        \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n        department,\n        location,\n        employmentType,\n        summary\n      }\n    }\n  }\n,\n  \n  "translations": *[_type == "translation.metadata" && references(^._id)][0]\n    .translations[].value->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n\n}\n': ProductsPageQueryResult;
-    '\n  *[_type == "jobsPage" && language == $language][0]{\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  seo,\n  \n  sections[]{\n    ...,\n    _type == "hero" => {\n      actions[]{\n  _key,\n  linkType,\n  label,\n  url,\n  openInNewTab,\n  "page": page->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n}\n    },\n    _type == "callToAction" => {\n      action{\n  _key,\n  linkType,\n  label,\n  url,\n  openInNewTab,\n  "page": page->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n}\n    },\n    _type == "textWithImage" => {\n      body[]{\n  ...,\n  children[]{\n    ...,\n    _type == "productName" => {"name": product->name}\n  }\n}\n    },\n    _type == "productCards" => {\n      "cards": select(\n        count(cards) > 0 => cards[]{\n          _key,\n          "description": coalesce(description, product->summary),\n          "product": product->{\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  logo\n}\n        },\n        *[_type == "productDetail" && language == $language] | order(name asc){\n          "_key": _id,\n          "description": summary,\n          "product": {\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  logo\n}\n        }\n      )\n    },\n    _type == "jobList" => {\n      "jobs": *[_type == "jobDetail" && language == $language] | order(title asc){\n        \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n        department,\n        location,\n        employmentType,\n        summary\n      }\n    }\n  }\n,\n  \n  "translations": *[_type == "translation.metadata" && references(^._id)][0]\n    .translations[].value->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n\n}\n': JobsPageQueryResult;
-    '\n  *[_type == "productDetail" && language == $language && slug.current == $slug][0]{\n    \n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  seo,\n  \n  sections[]{\n    ...,\n    _type == "hero" => {\n      actions[]{\n  _key,\n  linkType,\n  label,\n  url,\n  openInNewTab,\n  "page": page->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n}\n    },\n    _type == "callToAction" => {\n      action{\n  _key,\n  linkType,\n  label,\n  url,\n  openInNewTab,\n  "page": page->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n}\n    },\n    _type == "textWithImage" => {\n      body[]{\n  ...,\n  children[]{\n    ...,\n    _type == "productName" => {"name": product->name}\n  }\n}\n    },\n    _type == "productCards" => {\n      "cards": select(\n        count(cards) > 0 => cards[]{\n          _key,\n          "description": coalesce(description, product->summary),\n          "product": product->{\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  logo\n}\n        },\n        *[_type == "productDetail" && language == $language] | order(name asc){\n          "_key": _id,\n          "description": summary,\n          "product": {\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  logo\n}\n        }\n      )\n    },\n    _type == "jobList" => {\n      "jobs": *[_type == "jobDetail" && language == $language] | order(title asc){\n        \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n        department,\n        location,\n        employmentType,\n        summary\n      }\n    }\n  }\n,\n  \n  "translations": *[_type == "translation.metadata" && references(^._id)][0]\n    .translations[].value->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n\n,\n    summary,\n    logo\n  }\n': ProductDetailQueryResult;
-    '\n  *[_type == "jobDetail" && language == $language && slug.current == $slug][0]{\n    \n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  seo,\n  \n  sections[]{\n    ...,\n    _type == "hero" => {\n      actions[]{\n  _key,\n  linkType,\n  label,\n  url,\n  openInNewTab,\n  "page": page->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n}\n    },\n    _type == "callToAction" => {\n      action{\n  _key,\n  linkType,\n  label,\n  url,\n  openInNewTab,\n  "page": page->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n}\n    },\n    _type == "textWithImage" => {\n      body[]{\n  ...,\n  children[]{\n    ...,\n    _type == "productName" => {"name": product->name}\n  }\n}\n    },\n    _type == "productCards" => {\n      "cards": select(\n        count(cards) > 0 => cards[]{\n          _key,\n          "description": coalesce(description, product->summary),\n          "product": product->{\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  logo\n}\n        },\n        *[_type == "productDetail" && language == $language] | order(name asc){\n          "_key": _id,\n          "description": summary,\n          "product": {\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  logo\n}\n        }\n      )\n    },\n    _type == "jobList" => {\n      "jobs": *[_type == "jobDetail" && language == $language] | order(title asc){\n        \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n        department,\n        location,\n        employmentType,\n        summary\n      }\n    }\n  }\n,\n  \n  "translations": *[_type == "translation.metadata" && references(^._id)][0]\n    .translations[].value->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n\n,\n    department,\n    location,\n    employmentType,\n    summary,\n    applyUrl,\n    description[]{\n  ...,\n  children[]{\n    ...,\n    _type == "productName" => {"name": product->name}\n  }\n}\n  }\n': JobDetailQueryResult;
+    '\n  *[_type == "home" && language == $language][0]{\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  seo,\n  \n  sections[]{\n    ...,\n    _type == "hero" => {\n      actions[]{\n  _key,\n  linkType,\n  label,\n  url,\n  openInNewTab,\n  "page": page->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n}\n    },\n    _type == "callToAction" => {\n      action{\n  _key,\n  linkType,\n  label,\n  url,\n  openInNewTab,\n  "page": page->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n}\n    },\n    _type == "textWithImage" => {\n      body[]{\n  ...,\n  children[]{\n    ...,\n    _type == "productName" => {"name": product->name}\n  }\n}\n    },\n    _type == "productCards" => {\n      "cards": select(\n        count(cards) > 0 => cards[]{\n          _key,\n          "description": coalesce(description, product->summary),\n          "product": product->{\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  logo\n}\n        },\n        *[_type == "productDetail" && language == $language] | order(name asc){\n          "_key": _id,\n          "description": summary,\n          "product": {\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  logo\n}\n        }\n      )\n    },\n    _type == "jobList" => {\n      "jobs": *[_type == "jobDetail" && language == $language] | order(title asc){\n        \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n        department,\n        location,\n        employmentType,\n        summary\n      }\n    }\n  }\n,\n  \n  "translations": *[_type == "translation.metadata" && references(^._id)][0]\n    .translations[].value->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n, "hidden": seo.noIndex == true}\n\n}\n': HomePageQueryResult;
+    '\n  *[_type == "aboutPage" && language == $language][0]{\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  seo,\n  \n  sections[]{\n    ...,\n    _type == "hero" => {\n      actions[]{\n  _key,\n  linkType,\n  label,\n  url,\n  openInNewTab,\n  "page": page->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n}\n    },\n    _type == "callToAction" => {\n      action{\n  _key,\n  linkType,\n  label,\n  url,\n  openInNewTab,\n  "page": page->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n}\n    },\n    _type == "textWithImage" => {\n      body[]{\n  ...,\n  children[]{\n    ...,\n    _type == "productName" => {"name": product->name}\n  }\n}\n    },\n    _type == "productCards" => {\n      "cards": select(\n        count(cards) > 0 => cards[]{\n          _key,\n          "description": coalesce(description, product->summary),\n          "product": product->{\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  logo\n}\n        },\n        *[_type == "productDetail" && language == $language] | order(name asc){\n          "_key": _id,\n          "description": summary,\n          "product": {\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  logo\n}\n        }\n      )\n    },\n    _type == "jobList" => {\n      "jobs": *[_type == "jobDetail" && language == $language] | order(title asc){\n        \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n        department,\n        location,\n        employmentType,\n        summary\n      }\n    }\n  }\n,\n  \n  "translations": *[_type == "translation.metadata" && references(^._id)][0]\n    .translations[].value->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n, "hidden": seo.noIndex == true}\n\n}\n': AboutPageQueryResult;
+    '\n  *[_type == "productsPage" && language == $language][0]{\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  seo,\n  \n  sections[]{\n    ...,\n    _type == "hero" => {\n      actions[]{\n  _key,\n  linkType,\n  label,\n  url,\n  openInNewTab,\n  "page": page->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n}\n    },\n    _type == "callToAction" => {\n      action{\n  _key,\n  linkType,\n  label,\n  url,\n  openInNewTab,\n  "page": page->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n}\n    },\n    _type == "textWithImage" => {\n      body[]{\n  ...,\n  children[]{\n    ...,\n    _type == "productName" => {"name": product->name}\n  }\n}\n    },\n    _type == "productCards" => {\n      "cards": select(\n        count(cards) > 0 => cards[]{\n          _key,\n          "description": coalesce(description, product->summary),\n          "product": product->{\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  logo\n}\n        },\n        *[_type == "productDetail" && language == $language] | order(name asc){\n          "_key": _id,\n          "description": summary,\n          "product": {\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  logo\n}\n        }\n      )\n    },\n    _type == "jobList" => {\n      "jobs": *[_type == "jobDetail" && language == $language] | order(title asc){\n        \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n        department,\n        location,\n        employmentType,\n        summary\n      }\n    }\n  }\n,\n  \n  "translations": *[_type == "translation.metadata" && references(^._id)][0]\n    .translations[].value->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n, "hidden": seo.noIndex == true}\n\n}\n': ProductsPageQueryResult;
+    '\n  *[_type == "jobsPage" && language == $language][0]{\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  seo,\n  \n  sections[]{\n    ...,\n    _type == "hero" => {\n      actions[]{\n  _key,\n  linkType,\n  label,\n  url,\n  openInNewTab,\n  "page": page->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n}\n    },\n    _type == "callToAction" => {\n      action{\n  _key,\n  linkType,\n  label,\n  url,\n  openInNewTab,\n  "page": page->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n}\n    },\n    _type == "textWithImage" => {\n      body[]{\n  ...,\n  children[]{\n    ...,\n    _type == "productName" => {"name": product->name}\n  }\n}\n    },\n    _type == "productCards" => {\n      "cards": select(\n        count(cards) > 0 => cards[]{\n          _key,\n          "description": coalesce(description, product->summary),\n          "product": product->{\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  logo\n}\n        },\n        *[_type == "productDetail" && language == $language] | order(name asc){\n          "_key": _id,\n          "description": summary,\n          "product": {\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  logo\n}\n        }\n      )\n    },\n    _type == "jobList" => {\n      "jobs": *[_type == "jobDetail" && language == $language] | order(title asc){\n        \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n        department,\n        location,\n        employmentType,\n        summary\n      }\n    }\n  }\n,\n  \n  "translations": *[_type == "translation.metadata" && references(^._id)][0]\n    .translations[].value->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n, "hidden": seo.noIndex == true}\n\n}\n': JobsPageQueryResult;
+    '\n  *[_type == "productDetail" && language == $language && slug.current == $slug][0]{\n    \n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  seo,\n  \n  sections[]{\n    ...,\n    _type == "hero" => {\n      actions[]{\n  _key,\n  linkType,\n  label,\n  url,\n  openInNewTab,\n  "page": page->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n}\n    },\n    _type == "callToAction" => {\n      action{\n  _key,\n  linkType,\n  label,\n  url,\n  openInNewTab,\n  "page": page->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n}\n    },\n    _type == "textWithImage" => {\n      body[]{\n  ...,\n  children[]{\n    ...,\n    _type == "productName" => {"name": product->name}\n  }\n}\n    },\n    _type == "productCards" => {\n      "cards": select(\n        count(cards) > 0 => cards[]{\n          _key,\n          "description": coalesce(description, product->summary),\n          "product": product->{\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  logo\n}\n        },\n        *[_type == "productDetail" && language == $language] | order(name asc){\n          "_key": _id,\n          "description": summary,\n          "product": {\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  logo\n}\n        }\n      )\n    },\n    _type == "jobList" => {\n      "jobs": *[_type == "jobDetail" && language == $language] | order(title asc){\n        \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n        department,\n        location,\n        employmentType,\n        summary\n      }\n    }\n  }\n,\n  \n  "translations": *[_type == "translation.metadata" && references(^._id)][0]\n    .translations[].value->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n, "hidden": seo.noIndex == true}\n\n,\n    summary,\n    logo,\n    "parent": *[_type == "productsPage" && language == $language][0]{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n  }\n': ProductDetailQueryResult;
+    '\n  *[_type == "jobDetail" && language == $language && slug.current == $slug][0]{\n    \n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  seo,\n  \n  sections[]{\n    ...,\n    _type == "hero" => {\n      actions[]{\n  _key,\n  linkType,\n  label,\n  url,\n  openInNewTab,\n  "page": page->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n}\n    },\n    _type == "callToAction" => {\n      action{\n  _key,\n  linkType,\n  label,\n  url,\n  openInNewTab,\n  "page": page->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n}\n    },\n    _type == "textWithImage" => {\n      body[]{\n  ...,\n  children[]{\n    ...,\n    _type == "productName" => {"name": product->name}\n  }\n}\n    },\n    _type == "productCards" => {\n      "cards": select(\n        count(cards) > 0 => cards[]{\n          _key,\n          "description": coalesce(description, product->summary),\n          "product": product->{\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  logo\n}\n        },\n        *[_type == "productDetail" && language == $language] | order(name asc){\n          "_key": _id,\n          "description": summary,\n          "product": {\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  logo\n}\n        }\n      )\n    },\n    _type == "jobList" => {\n      "jobs": *[_type == "jobDetail" && language == $language] | order(title asc){\n        \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n        department,\n        location,\n        employmentType,\n        summary\n      }\n    }\n  }\n,\n  \n  "translations": *[_type == "translation.metadata" && references(^._id)][0]\n    .translations[].value->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n, "hidden": seo.noIndex == true}\n\n,\n    department,\n    location,\n    employmentType,\n    summary,\n    applyUrl,\n    country,\n    datePosted,\n    validThrough,\n    description[]{\n  ...,\n  children[]{\n    ...,\n    _type == "productName" => {"name": product->name}\n  }\n},\n    "parent": *[_type == "jobsPage" && language == $language][0]{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n  }\n': JobDetailQueryResult;
     '\n  *[_type == "productDetail" && language == $language && defined(slug.current)].slug.current\n': ProductSlugsQueryResult;
     '\n  *[_type == "jobDetail" && language == $language && defined(slug.current)].slug.current\n': JobSlugsQueryResult;
-    '\n  *[_type == "siteSettings" && _id == "siteSettings"][0]{\n    organisationName,\n    "about": about[language == $language][0].value,\n    "primaryColor": primaryColor.value,\n    logo,\n    defaultSeoImage,\n    headerNavigation[]{\n  _key,\n  "page": @->{\n    \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n    \n  "translations": *[_type == "translation.metadata" && references(^._id)][0]\n    .translations[].value->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n\n  }\n},\n    footerNavigation[]{\n  _key,\n  "page": @->{\n    \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n    \n  "translations": *[_type == "translation.metadata" && references(^._id)][0]\n    .translations[].value->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n\n  }\n}\n  }\n': SettingsQueryResult;
+    '\n  *[_type == "siteSettings" && _id == "siteSettings"][0]{\n    organisationName,\n    "about": about[language == $language][0].value,\n    "primaryColor": primaryColor.value,\n    logo,\n    favicon,\n    defaultSeoImage,\n    "defaultSeoDescription": defaultSeoDescription[language == $language][0].value,\n    socialProfiles,\n    twitterHandle,\n    headerNavigation[]{\n  _key,\n  "page": @->{\n    \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n    \n  "translations": *[_type == "translation.metadata" && references(^._id)][0]\n    .translations[].value->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n, "hidden": seo.noIndex == true}\n\n  }\n},\n    footerNavigation[]{\n  _key,\n  "page": @->{\n    \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n    \n  "translations": *[_type == "translation.metadata" && references(^._id)][0]\n    .translations[].value->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n, "hidden": seo.noIndex == true}\n\n  }\n}\n  }\n': SettingsQueryResult;
+    '\n  *[_type in $types && defined(language) && seo.noIndex != true]{\n    \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n    _updatedAt,\n    \n  "translations": *[_type == "translation.metadata" && references(^._id)][0]\n    .translations[].value->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n, "hidden": seo.noIndex == true}\n\n  }\n': SitemapQueryResult;
     '\n  *[_type == "redirect" && defined(source)]{\n    source,\n    statusCode,\n    destinationType,\n    externalUrl,\n    "page": destination->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n  }\n': RedirectsQueryResult;
   }
 }

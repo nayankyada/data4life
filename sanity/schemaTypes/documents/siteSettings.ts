@@ -24,6 +24,7 @@ export const siteSettings = defineType({
   groups: [
     {name: "brand", title: "Brand", default: true},
     {name: "navigation", title: "Navigation"},
+    {name: "seo", title: "SEO"},
   ],
   fields: [
     defineField({
@@ -49,11 +50,49 @@ export const siteSettings = defineType({
     }),
     imageWithAlt({name: "logo", group: "brand", required: true}),
     defineField({
-      name: "defaultSeoImage",
-      title: "Default SEO image",
+      name: "favicon",
+      title: "Favicon",
       type: "image",
       group: "brand",
-      description: "Used when a page has no SEO image of its own.",
+      description:
+        "Square icon, at least 512 × 512 px (SVG or PNG). Used for the browser tab, home screen and app icons.",
+    }),
+    defineField({
+      name: "defaultSeoImage",
+      title: "Default share image",
+      type: "image",
+      group: "seo",
+      description:
+        "Shown when a page is shared on social media and has no SEO image of its own. 1200 × 630 px.",
+    }),
+    defineField({
+      name: "defaultSeoDescription",
+      title: "Default SEO description",
+      type: "internationalizedArrayText",
+      group: "seo",
+      description:
+        "Per language. Used when a page has no SEO description of its own. Leave empty to use the About line.",
+    }),
+    defineField({
+      name: "socialProfiles",
+      title: "Social media profiles",
+      type: "array",
+      group: "seo",
+      description:
+        "Full URLs, e.g. the LinkedIn page. Tells search engines these profiles belong to the organisation.",
+      of: [defineArrayMember({type: "url"})],
+      validation: (rule) => rule.unique(),
+    }),
+    defineField({
+      name: "twitterHandle",
+      title: "X (Twitter) handle",
+      type: "string",
+      group: "seo",
+      description: "Optional, e.g. @data4life",
+      validation: (rule) =>
+        rule.custom((value) =>
+          !value || /^@\w{1,15}$/.test(value) ? true : "Start with @, letters, digits and _ only",
+        ),
     }),
     navigationField("headerNavigation", "Header navigation"),
     navigationField("footerNavigation", "Footer navigation"),

@@ -5,6 +5,9 @@ import {homePageQuery} from "@/sanity/lib/query";
 import {fetchContent} from "@/sanity/lib/fetch";
 import {pageMetadata} from "@/sanity/lib/pageMetadata";
 import {PageView} from "@/components/page/pageView";
+import {JsonLd} from "@/components/common/jsonLd";
+import {getSettings} from "@/sanity/lib/settings";
+import {homeStructuredData} from "@/lib/structuredData";
 
 /** Home: /{locale} */
 const load = (locale: string, stega?: boolean) =>
@@ -19,7 +22,12 @@ export default async function HomePage({params}: PageProps<"/[locale]">) {
   const {locale} = await params;
   setRequestLocale(locale);
 
-  const page = await load(locale);
+  const [page, settings] = await Promise.all([load(locale), getSettings(locale, false)]);
   if (!page) notFound();
-  return <PageView page={page} />;
+  return (
+    <>
+      <JsonLd data={homeStructuredData(settings, locale)} />
+      <PageView page={page} />
+    </>
+  );
 }

@@ -6,6 +6,9 @@ import {fetchContent} from "@/sanity/lib/fetch";
 import {sanityFetch} from "@/sanity/lib/live";
 import {pageMetadata} from "@/sanity/lib/pageMetadata";
 import {JobView} from "@/components/page/jobView";
+import {JsonLd} from "@/components/common/jsonLd";
+import {getSettings} from "@/sanity/lib/settings";
+import {jobStructuredData} from "@/lib/structuredData";
 
 /**
  * Job details: /en/careers/{slug}, /de/karriere/{slug}. The slug comes from Sanity.
@@ -40,7 +43,12 @@ export default async function JobDetailPage({params}: PageProps<"/[locale]/caree
   const {locale, slug} = await params;
   setRequestLocale(locale);
 
-  const job = await load(locale, slug);
+  const [job, settings] = await Promise.all([load(locale, slug), getSettings(locale, false)]);
   if (!job) notFound();
-  return <JobView job={job} />;
+  return (
+    <>
+      <JsonLd data={jobStructuredData(job, settings)} />
+      <JobView job={job} />
+    </>
+  );
 }

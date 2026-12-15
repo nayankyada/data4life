@@ -2,7 +2,7 @@ import {defineField, defineType} from "sanity";
 
 /**
  * Optional on purpose: anything left empty falls back on the frontend
- * (title → page title or product name, image → default image in Site Settings).
+ * (title → page title or product name, description and image → defaults in Site Settings).
  */
 export default defineType({
   name: "seo",
@@ -28,9 +28,26 @@ export default defineType({
     }),
     defineField({
       name: "seoImage",
-      title: "SEO image",
+      title: "Share image",
       type: "image",
-      description: "Leave empty to use the default image from Site Settings.",
+      description:
+        "Shown when the page is shared on social media. 1200 × 630 px. Leave empty to use the default image from Site Settings.",
+      fields: [
+        defineField({
+          name: "alt",
+          title: "Alternative text",
+          type: "string",
+          description: "Describe the image for people who can't see it.",
+        }),
+      ],
+    }),
+    defineField({
+      name: "noIndex",
+      title: "Hide from search engines",
+      type: "boolean",
+      initialValue: false,
+      description:
+        "The page stays online, but search engines are asked not to list it, and it is left out of the sitemap.",
     }),
   ],
 });

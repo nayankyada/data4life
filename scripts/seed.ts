@@ -198,6 +198,12 @@ const siteLogoSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height=
   <text x="52" y="33" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#1F4E8C">Data4Life</text>
 </svg>`;
 
+/** Square placeholder favicon (dummy), same mark as the logo. */
+const faviconSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#1F4E8C"/>
+  <text x="256" y="352" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="272" font-weight="700" fill="#FFFFFF">4</text>
+</svg>`;
+
 async function uploadSvg(svg: string, filename: string) {
   const asset = await client.assets.upload("image", Buffer.from(svg), {filename});
   return asset._id;
@@ -223,17 +229,27 @@ const JOBS_URL = "https://www.data4life.care/en/jobs/";
 // Documents
 
 async function buildDocuments(): Promise<Doc[]> {
-  const [siteLogo, collectLogo, d2eLogo, ecosystem, studySetup, participantApp, team, workplace] =
-    await Promise.all([
-      uploadSvg(siteLogoSvg, "data4life-logo-placeholder.svg"),
-      uploadSvg(productLogoSvg("#1F4E8C"), "product-collect-logo-placeholder.svg"),
-      uploadSvg(productLogoSvg("#2E7D6B"), "product-data2evidence-logo-placeholder.svg"),
-      uploadSvg(placeholderSvg("Interoperable research ecosystem"), "ecosystem-placeholder.svg"),
-      uploadSvg(placeholderSvg("Study setup in the web app"), "study-setup-placeholder.svg"),
-      uploadSvg(placeholderSvg("Participant mobile app"), "participant-app-placeholder.svg"),
-      uploadSvg(placeholderSvg("Our team"), "team-placeholder.svg"),
-      uploadSvg(placeholderSvg("Working at Data4Life"), "workplace-placeholder.svg"),
-    ]);
+  const [
+    siteLogo,
+    collectLogo,
+    d2eLogo,
+    ecosystem,
+    studySetup,
+    participantApp,
+    team,
+    workplace,
+    favicon,
+  ] = await Promise.all([
+    uploadSvg(siteLogoSvg, "data4life-logo-placeholder.svg"),
+    uploadSvg(productLogoSvg("#1F4E8C"), "product-collect-logo-placeholder.svg"),
+    uploadSvg(productLogoSvg("#2E7D6B"), "product-data2evidence-logo-placeholder.svg"),
+    uploadSvg(placeholderSvg("Interoperable research ecosystem"), "ecosystem-placeholder.svg"),
+    uploadSvg(placeholderSvg("Study setup in the web app"), "study-setup-placeholder.svg"),
+    uploadSvg(placeholderSvg("Participant mobile app"), "participant-app-placeholder.svg"),
+    uploadSvg(placeholderSvg("Our team"), "team-placeholder.svg"),
+    uploadSvg(placeholderSvg("Working at Data4Life"), "workplace-placeholder.svg"),
+    uploadSvg(faviconSvg, "data4life-favicon-placeholder.svg"),
+  ]);
 
   const aboutStats = (language: Lang) =>
     language === "en"
@@ -698,6 +714,8 @@ async function buildDocuments(): Promise<Doc[]> {
     ...fields,
     slug: slug(fields.slug),
     applyUrl: JOBS_URL,
+    country: /^singap/i.test(fields.location) ? "SG" : "DE",
+    datePosted: "2026-12-01", // Dummy
   });
 
   const jobDetails: Doc[] = [
@@ -813,6 +831,12 @@ async function buildDocuments(): Promise<Doc[]> {
     ],
     primaryColor: {_type: "simplerColor", label: "Data4Life blue (placeholder)", value: "#1F4E8C"},
     logo: image(siteLogo, "Data4Life logo (placeholder)"),
+    favicon: {_type: "image", asset: ref(favicon)},
+    // Public profiles: LinkedIn is linked from data4life.care, GitHub hosts their open source
+    socialProfiles: [
+      "https://www.linkedin.com/company/data4life",
+      "https://github.com/d4l-data4life",
+    ],
     // English pages; each language shows its own version
     headerNavigation: navItems([PRODUCTS.en, COLLECT.en, ABOUT.en, JOBS.en]),
     footerNavigation: navItems([ABOUT.en, JOBS.en]),
