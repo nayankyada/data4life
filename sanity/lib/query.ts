@@ -1,20 +1,15 @@
 import {defineQuery} from "next-sanity";
 
 /**
- * What any link to a page needs: enough to build its URL and its label.
- * Detail pages carry the slug of their listing page (Products / Jobs) in the same language,
- * so their URL follows when that slug changes. Product pages are titled by the product name.
+ * What any link to a page needs: enough to build its URL (lib/paths.ts) and its label.
+ * Only product and job pages have a slug; product pages are titled by the product name.
  */
 const pageRef = /* groq */ `
   _id,
   _type,
   language,
   "title": select(_type == "productDetail" => name, title),
-  "slug": slug.current,
-  "parentSlug": select(
-    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,
-    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current
-  )
+  "slug": slug.current
 `;
 
 /** Every language version of the current document (itself included), from translation.metadata. */
@@ -95,44 +90,46 @@ export const homePageQuery = defineQuery(`
   *[_type == "home" && language == $language][0]{${pageFields}}
 `);
 
-/** /{language}/{slug}: About us, Products or Jobs, found by the slug managed in Sanity. */
-export const topLevelPageQuery = defineQuery(`
-  *[
-    _type in ["aboutPage", "productsPage", "jobsPage"] &&
-    language == $language &&
-    slug.current == $slug
-  ][0]{${pageFields}}
+/** One per language; URL segments are fixed in lib/paths.ts. */
+export const aboutPageQuery = defineQuery(`
+  *[_type == "aboutPage" && language == $language][0]{${pageFields}}
 `);
 
-/** /{language}/{parent}/{slug}: a product or job page under its listing page's slug. */
-export const detailPageQuery = defineQuery(`
-  *[
-    language == $language &&
-    slug.current == $slug &&
-    (
-      (_type == "productDetail" && *[_type == "productsPage" && language == $language][0].slug.current == $parent) ||
-      (_type == "jobDetail" && *[_type == "jobsPage" && language == $language][0].slug.current == $parent)
-    )
-  ][0]{
+export const productsPageQuery = defineQuery(`
+  *[_type == "productsPage" && language == $language][0]{${pageFields}}
+`);
+
+export const jobsPageQuery = defineQuery(`
+  *[_type == "jobsPage" && language == $language][0]{${pageFields}}
+`);
+
+export const productDetailQuery = defineQuery(`
+  *[_type == "productDetail" && language == $language && slug.current == $slug][0]{
     ${pageFields},
-    _type == "productDetail" => {summary, logo},
-    _type == "jobDetail" => {
-      department,
-      location,
-      employmentType,
-      summary,
-      applyUrl,
-      description[]{${richTextFields}}
-    }
+    summary,
+    logo
   }
 `);
 
-/** Token key and current name of every product in $language, for {product:key} replacement. */
-export const productTokensQuery = defineQuery(`
-  *[_type == "productDetail" && language == $language && defined(tokenKey) && defined(name)]{
-    tokenKey,
-    name
+export const jobDetailQuery = defineQuery(`
+  *[_type == "jobDetail" && language == $language && slug.current == $slug][0]{
+    ${pageFields},
+    department,
+    location,
+    employmentType,
+    summary,
+    applyUrl,
+    description[]{${richTextFields}}
   }
+`);
+
+/** Published product / job slugs in $language: pre-built by generateStaticParams. */
+export const productSlugsQuery = defineQuery(`
+  *[_type == "productDetail" && language == $language && defined(slug.current)].slug.current
+`);
+
+export const jobSlugsQuery = defineQuery(`
+  *[_type == "jobDetail" && language == $language && defined(slug.current)].slug.current
 `);
 
 /** A navigation item: the referenced page (any language) with all its language versions. */

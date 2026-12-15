@@ -7,29 +7,27 @@ import {
   pageGroups,
   sectionsField,
   seoField,
-  slugField,
   titleField,
 } from "../fields/page";
-import {checkProductMentions} from "../../lib/validation";
-import {topLevelPageTypes} from "../../../lib/pageTypes";
+import {buildPagePath} from "../../../lib/paths";
+import type {FixedPageType} from "../../../lib/pageTypes";
 
 /**
- * Pages that exist once per language: the site looks them up by type and language.
+ * Pages that exist once per language, at a URL fixed in code (lib/paths.ts):
+ * /en, /en/about, /en/solutions, /en/careers and their German versions.
  * Translations are created from the document's Translations menu; a second document in
  * the same language fails validation.
  */
 
-const documentValidation = (label: string) => (rule: DocumentRule) => [
-  rule.custom(onePerLanguage(label)),
-  // Warns about product names typed as plain text and unknown {product:…} tokens
-  rule.custom(checkProductMentions).warning(),
-];
+const documentValidation = (label: string) => (rule: DocumentRule) =>
+  rule.custom(onePerLanguage(label));
 
-const preview = (path: (slug?: string) => string | undefined) => ({
-  select: {title: "title", slug: "slug.current", language: "language"},
-  prepare: ({title, slug, language}: {title?: string; slug?: string; language?: string}) => ({
+/** "EN · /en/about": shows editors the page's URL. */
+const preview = (type: FixedPageType) => ({
+  select: {title: "title", language: "language"},
+  prepare: ({title, language}: {title?: string; language?: string}) => ({
     title: title || "Untitled",
-    subtitle: languageSubtitle(language, path(slug)),
+    subtitle: languageSubtitle(language, buildPagePath({_type: type, language}) ?? undefined),
   }),
 });
 
@@ -48,7 +46,7 @@ export const home = defineType({
     seoField,
   ],
   validation: documentValidation("home"),
-  preview: preview(() => "/"),
+  preview: preview("home"),
 });
 
 export const aboutPage = defineType({
@@ -57,18 +55,9 @@ export const aboutPage = defineType({
   type: "document",
   icon: Info,
   groups: pageGroups,
-  fields: [
-    languageField,
-    titleField(),
-    slugField({
-      uniqueAmong: topLevelPageTypes,
-      description: "URL: /{language}/{slug}, e.g. /en/about.",
-    }),
-    sectionsField(),
-    seoField,
-  ],
+  fields: [languageField, titleField(), sectionsField(), seoField],
   validation: documentValidation("About us"),
-  preview: preview((slug) => `/${slug ?? ""}`),
+  preview: preview("aboutPage"),
 });
 
 export const productsPage = defineType({
@@ -80,18 +69,13 @@ export const productsPage = defineType({
   fields: [
     languageField,
     titleField(),
-    slugField({
-      uniqueAmong: topLevelPageTypes,
-      description:
-        "URL of this page and the first part of every product's URL: /en/{slug}/{product}. Changing it also redirects every product page.",
-    }),
     sectionsField(
       'Add a "Product cards" section and leave it empty to list all products automatically.',
     ),
     seoField,
   ],
   validation: documentValidation("Products"),
-  preview: preview((slug) => `/${slug ?? ""}`),
+  preview: preview("productsPage"),
 });
 
 export const jobsPage = defineType({
@@ -103,14 +87,9 @@ export const jobsPage = defineType({
   fields: [
     languageField,
     titleField(),
-    slugField({
-      uniqueAmong: topLevelPageTypes,
-      description:
-        "URL of this page and the first part of every job's URL: /en/{slug}/{job}. Changing it also redirects every job page.",
-    }),
     sectionsField('Add a "Job list" section to list all open jobs automatically.'),
     seoField,
   ],
   validation: documentValidation("Jobs"),
-  preview: preview((slug) => `/${slug ?? ""}`),
+  preview: preview("jobsPage"),
 });

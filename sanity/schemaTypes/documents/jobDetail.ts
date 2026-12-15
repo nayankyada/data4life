@@ -2,9 +2,8 @@ import {Briefcase} from "lucide-react";
 import {defineField, defineType} from "sanity";
 import {languageField} from "../fields/language";
 import {languageSubtitle, pageGroups, seoField, slugField, titleField} from "../fields/page";
-import {checkProductMentions} from "../../lib/validation";
 
-/** One job per language. URL: /{language}/{Jobs page slug}/{slug}. */
+/** One job per language. URL: /en/careers/{slug}, /de/karriere/{slug} (see lib/paths.ts). */
 export const jobDetail = defineType({
   name: "jobDetail",
   title: "Job details",
@@ -14,7 +13,7 @@ export const jobDetail = defineType({
   fields: [
     languageField,
     titleField("Job title. Used in the job list, as the page heading and as the SEO title."),
-    slugField({description: "URL: /en/{Jobs page slug}/{slug}."}),
+    slugField({description: "URL: /en/careers/{slug} (German: /de/karriere/{slug})."}),
     defineField({name: "department", type: "string", group: "content"}),
     defineField({
       name: "location",
@@ -55,8 +54,6 @@ export const jobDetail = defineType({
     }),
     seoField,
   ],
-  // Warns about product names typed as plain text and unknown {product:…} tokens
-  validation: (rule) => rule.custom(checkProductMentions).warning(),
   preview: {
     select: {title: "title", location: "location", language: "language", slug: "slug.current"},
     prepare: ({title, location, language, slug}) => ({

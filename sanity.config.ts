@@ -19,6 +19,7 @@ import {muxInput} from "sanity-plugin-mux-input";
 import {documentInternationalization} from "@sanity/document-internationalization";
 import {internationalizedArray} from "sanity-plugin-internationalized-array";
 import {defaultLocale, supportedLanguages} from "./i18n/languages";
+import {detailPageTypes} from "./lib/pageTypes";
 import {
   studioBasePath,
   studioTitle,
@@ -32,7 +33,8 @@ const singletonActions = new Set<string>(["publish", "discardChanges", "restore"
 
 const singletonTypes = new Set<string>([...singletonType]);
 
-const slugRedirectTypes = new Set<string>(["page", "product"]);
+// Product and job pages: the only pages with a slug (see lib/paths.ts)
+const slugRedirectTypes = new Set<string>(detailPageTypes);
 
 const enabledTranslatableTypes = translatableTypes.filter((type) =>
   (schemaNames as string[]).includes(type),

@@ -8,9 +8,8 @@ export type PageRef = {
   language: string | null;
   /** Product pages: the product name. */
   title: string | null;
+  /** Product and job pages only. */
   slug: string | null;
-  /** Detail pages: slug of their listing page (Products / Jobs) in the same language. */
-  parentSlug: string | null;
 };
 
 export type LinkData = {
@@ -21,14 +20,13 @@ export type LinkData = {
   page: PageRef | null;
 };
 
-/** URL of a page: /en, /en/{slug} or /en/{listing slug}/{slug}. */
+/** URL of a page: /en, /en/about, /en/solutions/{slug}, … (see lib/paths.ts). */
 export function getPagePath(page: PageRef | null | undefined): string | null {
   if (!page) return null;
   return buildPagePath({
     _type: stegaClean(page._type),
     language: stegaClean(page.language),
     slug: stegaClean(page.slug),
-    parentSlug: stegaClean(page.parentSlug),
   });
 }
 

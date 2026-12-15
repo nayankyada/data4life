@@ -283,7 +283,7 @@ async function buildDocuments(): Promise<Doc[]> {
               "Built on HL7® FHIR® and the OMOP Common Data Model, Data4Life provides the infrastructure to support interoperable and reproducible clinical research worldwide.",
             ),
           ],
-          image: image(participantApp, "{product:collect} participant app (placeholder image)"),
+          image: image(participantApp, "D4L Collect participant app (placeholder image)"),
           imagePlacement: "start",
         }),
         stats({heading: "Data4Life at a glance", items: aboutStats("en")}),
@@ -332,7 +332,7 @@ async function buildDocuments(): Promise<Doc[]> {
               "Auf Basis von HL7® FHIR® und dem OMOP Common Data Model stellt Data4Life die Infrastruktur für interoperable und reproduzierbare klinische Forschung bereit.",
             ),
           ],
-          image: image(participantApp, "{product:collect} App für Teilnehmende (Platzhalterbild)"),
+          image: image(participantApp, "D4L Collect App für Teilnehmende (Platzhalterbild)"),
           imagePlacement: "start",
         }),
         stats({heading: "Data4Life auf einen Blick", items: aboutStats("de")}),
@@ -357,7 +357,6 @@ async function buildDocuments(): Promise<Doc[]> {
       _type: "aboutPage",
       language: "en",
       title: "About us",
-      slug: slug("about"),
       sections: [
         hero({
           heading: "We are Data4Life",
@@ -401,7 +400,6 @@ async function buildDocuments(): Promise<Doc[]> {
       _type: "aboutPage",
       language: "de",
       title: "Über uns",
-      slug: slug("unternehmen"),
       sections: [
         hero({
           heading: "Wir sind Data4Life",
@@ -448,7 +446,6 @@ async function buildDocuments(): Promise<Doc[]> {
       _type: "productsPage",
       language: "en",
       title: "Solutions",
-      slug: slug("solutions"),
       sections: [
         hero({
           heading: "Our solutions",
@@ -468,7 +465,6 @@ async function buildDocuments(): Promise<Doc[]> {
       _type: "productsPage",
       language: "de",
       title: "Lösungen",
-      slug: slug("loesungen"),
       sections: [
         hero({
           heading: "Unsere Lösungen",
@@ -490,7 +486,6 @@ async function buildDocuments(): Promise<Doc[]> {
       _type: "jobsPage",
       language: "en",
       title: "Careers",
-      slug: slug("careers"),
       sections: [
         hero({
           heading: "Join our team",
@@ -520,7 +515,6 @@ async function buildDocuments(): Promise<Doc[]> {
       _type: "jobsPage",
       language: "de",
       title: "Karriere",
-      slug: slug("karriere"),
       sections: [
         hero({
           heading: "Werden Sie Teil unseres Teams",
@@ -559,18 +553,14 @@ async function buildDocuments(): Promise<Doc[]> {
       _type: "productDetail",
       language: "en",
       name: "D4L Collect",
-      tokenKey: "collect",
       slug: slug("d4l-collect"),
       summary: "Collect multimodal patient-reported and sensor data in one platform.",
-      logo: image(collectLogo, "{product:collect} logo"),
+      logo: image(collectLogo, "D4L Collect logo"),
       sections: [
         hero({
-          heading: "{product:collect}: Your Study. Your Participants. One Platform.",
-          text: "{product:collect} lets you simultaneously collect multimodal patient-reported and sensor data and integrates it seamlessly into a unified dataset.",
-          image: image(
-            studySetup,
-            "{product:collect} study setup in the web app (placeholder image)",
-          ),
+          heading: "D4L Collect: Your Study. Your Participants. One Platform.",
+          text: "D4L Collect lets you simultaneously collect multimodal patient-reported and sensor data and integrates it seamlessly into a unified dataset.",
+          image: image(studySetup, "D4L Collect study setup in the web app (placeholder image)"),
         }),
         textWithImage({
           heading: "Set up and manage your studies in our web app",
@@ -580,10 +570,7 @@ async function buildDocuments(): Promise<Doc[]> {
             bullet("Keep track of participation and explore point-in-time data"),
             bullet("Download study data for further analysis or access it at any time"),
           ],
-          image: image(
-            studySetup,
-            "{product:collect} study setup in the web app (placeholder image)",
-          ),
+          image: image(studySetup, "D4L Collect study setup in the web app (placeholder image)"),
         }),
         textWithImage({
           heading: "Your study participants collect data in a mobile app",
@@ -592,18 +579,17 @@ async function buildDocuments(): Promise<Doc[]> {
             bullet("Simplify device connection with a step-by-step guide"),
             bullet("Engage participants with configurable notifications and in-app messages"),
           ],
-          image: image(participantApp, "{product:collect} participant app (placeholder image)"),
+          image: image(participantApp, "D4L Collect participant app (placeholder image)"),
           imagePlacement: "start",
         }),
         callToAction({
-          heading: "Want to run your next study with {product:collect}?",
+          heading: "Want to run your next study with D4L Collect?",
           text: "Dummy: a contact form is not part of this case study.",
           action: pageLink(ABOUT.en, "Learn more about Data4Life"),
         }),
       ],
       seo: seo(
-        "Easily collect data from sensors and wearable devices in your digital health studies with {product:collect}.",
-        "{product:collect} | Data4Life",
+        "Easily collect data from sensors and wearable devices in your digital health studies with D4L Collect.",
       ),
     },
     {
@@ -611,18 +597,14 @@ async function buildDocuments(): Promise<Doc[]> {
       _type: "productDetail",
       language: "de",
       name: "D4L Collect",
-      tokenKey: "collect",
       slug: slug("d4l-collect"),
       summary: "Multimodale Patienten- und Sensordaten auf einer Plattform erheben.",
-      logo: image(collectLogo, "{product:collect} Logo"),
+      logo: image(collectLogo, "D4L Collect Logo"),
       sections: [
         hero({
-          heading: "{product:collect}: Ihre Studie. Ihre Teilnehmenden. Eine Plattform.",
-          text: "Mit {product:collect} erheben Sie gleichzeitig multimodale Patienten- und Sensordaten und führen sie in einem einheitlichen Datensatz zusammen.",
-          image: image(
-            studySetup,
-            "Studien-Setup in der {product:collect} Web-App (Platzhalterbild)",
-          ),
+          heading: "D4L Collect: Ihre Studie. Ihre Teilnehmenden. Eine Plattform.",
+          text: "Mit D4L Collect erheben Sie gleichzeitig multimodale Patienten- und Sensordaten und führen sie in einem einheitlichen Datensatz zusammen.",
+          image: image(studySetup, "Studien-Setup in der D4L Collect Web-App (Platzhalterbild)"),
         }),
         textWithImage({
           heading: "Studien in unserer Web-App aufsetzen und verwalten",
@@ -632,20 +614,16 @@ async function buildDocuments(): Promise<Doc[]> {
             bullet("Die Teilnahme verfolgen und aktuelle Daten auswerten"),
             bullet("Studiendaten jederzeit für weitere Analysen herunterladen"),
           ],
-          image: image(
-            studySetup,
-            "Studien-Setup in der {product:collect} Web-App (Platzhalterbild)",
-          ),
+          image: image(studySetup, "Studien-Setup in der D4L Collect Web-App (Platzhalterbild)"),
         }),
         callToAction({
-          heading: "Ihre nächste Studie mit {product:collect}?",
+          heading: "Ihre nächste Studie mit D4L Collect?",
           text: "Dummy: Ein Kontaktformular ist nicht Teil dieser Fallstudie.",
           action: pageLink(ABOUT.de, "Mehr über Data4Life"),
         }),
       ],
       seo: seo(
-        "Erheben Sie mit {product:collect} einfach Daten aus Sensoren und Wearables in Ihren digitalen Gesundheitsstudien.",
-        "{product:collect} | Data4Life",
+        "Erheben Sie mit D4L Collect einfach Daten aus Sensoren und Wearables in Ihren digitalen Gesundheitsstudien.",
       ),
     },
     {
@@ -653,14 +631,13 @@ async function buildDocuments(): Promise<Doc[]> {
       _type: "productDetail",
       language: "en",
       name: "Data2Evidence",
-      tokenKey: "data2evidence",
       slug: slug("data2evidence"),
       summary:
         "Transform source data into the OMOP Common Data Model, run analyses, and generate reproducible real-world evidence in one workspace.",
-      logo: image(d2eLogo, "{product:data2evidence} logo"),
+      logo: image(d2eLogo, "Data2Evidence logo"),
       sections: [
         hero({
-          heading: "{product:data2evidence}: From source data to evidence",
+          heading: "Data2Evidence: From source data to evidence",
           text: "Standardize and analyze healthcare data in one integrated workspace, built on the OMOP Common Data Model.",
           image: image(ecosystem, "Illustration of an interoperable research ecosystem"),
         }),
@@ -671,7 +648,7 @@ async function buildDocuments(): Promise<Doc[]> {
         }),
       ],
       seo: seo(
-        "Standardize and analyze healthcare data with {product:data2evidence}, built on the OMOP Common Data Model.",
+        "Standardize and analyze healthcare data with Data2Evidence, built on the OMOP Common Data Model.",
       ),
     },
     {
@@ -679,14 +656,13 @@ async function buildDocuments(): Promise<Doc[]> {
       _type: "productDetail",
       language: "de",
       name: "Data2Evidence",
-      tokenKey: "data2evidence",
       slug: slug("data2evidence"),
       summary:
         "Quelldaten in das OMOP Common Data Model überführen, analysieren und reproduzierbare Real-World-Evidenz erzeugen.",
-      logo: image(d2eLogo, "{product:data2evidence} Logo"),
+      logo: image(d2eLogo, "Data2Evidence Logo"),
       sections: [
         hero({
-          heading: "{product:data2evidence}: Von Quelldaten zur Evidenz",
+          heading: "Data2Evidence: Von Quelldaten zur Evidenz",
           text: "Gesundheitsdaten in einem Arbeitsbereich standardisieren und analysieren, auf Basis des OMOP Common Data Model.",
           image: image(ecosystem, "Illustration eines interoperablen Forschungs-Ökosystems"),
         }),
@@ -697,7 +673,7 @@ async function buildDocuments(): Promise<Doc[]> {
         }),
       ],
       seo: seo(
-        "Gesundheitsdaten mit {product:data2evidence} standardisieren und analysieren, auf Basis des OMOP Common Data Model.",
+        "Gesundheitsdaten mit Data2Evidence standardisieren und analysieren, auf Basis des OMOP Common Data Model.",
       ),
     },
   ];
@@ -760,12 +736,12 @@ async function buildDocuments(): Promise<Doc[]> {
       ],
     }),
     job(JOB_PM.en, "en", {
-      title: "Product Manager, {product:collect} (Dummy)",
+      title: "Product Manager, D4L Collect (Dummy)",
       slug: "product-manager",
       department: "Product Development & Engineering",
       location: "Potsdam",
       employmentType: "fullTime",
-      summary: "Dummy role: shape the roadmap of {product:collect} together with research teams.",
+      summary: "Dummy role: shape the roadmap of D4L Collect together with research teams.",
       description: [
         heading("What you will do"),
         bullet("Own the roadmap of ", productName(COLLECT.en)),
@@ -773,13 +749,13 @@ async function buildDocuments(): Promise<Doc[]> {
       ],
     }),
     job(JOB_PM.de, "de", {
-      title: "Product Manager, {product:collect} (Dummy)",
+      title: "Product Manager, D4L Collect (Dummy)",
       slug: "product-manager",
       department: "Produktentwicklung & Engineering",
       location: "Potsdam",
       employmentType: "fullTime",
       summary:
-        "Dummy-Stelle: Sie gestalten die Roadmap von {product:collect} gemeinsam mit Forschungsteams.",
+        "Dummy-Stelle: Sie gestalten die Roadmap von D4L Collect gemeinsam mit Forschungsteams.",
       description: [
         heading("Ihre Aufgaben"),
         bullet("Sie verantworten die Roadmap von ", productName(COLLECT.de)),

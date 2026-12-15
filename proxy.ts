@@ -9,7 +9,8 @@ const intlMiddleware = createMiddleware(routing);
  * 1. Redirects managed in the Studio (old URLs → new pages), as a single 301/302.
  * 2. Trailing slashes: /en/about/ → /en/about (301). next.config.ts turns off Next's own
  *    trailing-slash 308 so old URLs like /en/about-us/ resolve in one hop, not two.
- * 3. Everything else: next-intl (adds the language prefix, e.g. / → /en).
+ * 3. Everything else: next-intl. It adds the language prefix (/ → /en) and serves the
+ *    German URLs from the English route folders (/de/loesungen/x → (pages)/solutions/[slug]).
  */
 export default async function proxy(request: NextRequest) {
   const {pathname, search} = request.nextUrl;

@@ -17,16 +17,14 @@ export const titleField = (description = "Used in navigation, link labels and as
   });
 
 /**
- * URL segment of the page. `uniqueAmong` lists the types that share the same position in the
- * URL (default: only this type). Changing it on a published page creates a redirect.
+ * Last URL segment of a product or job page, unique per type and language.
+ * Changing it on a published page creates a redirect.
  */
 export const slugField = ({
   source = "title",
-  uniqueAmong,
   description,
 }: {
   source?: string;
-  uniqueAmong?: readonly string[];
   description: string;
 }) =>
   defineField({
@@ -34,7 +32,7 @@ export const slugField = ({
     type: "slug",
     group: "content",
     description: `${description} Changing it on a published page creates a redirect from the old URL automatically.`,
-    options: {source, isUnique: isUniqueSlugAmong(uniqueAmong)},
+    options: {source, isUnique: isUniqueSlugAmong()},
     validation: (rule) => rule.custom(checkSlugFormat),
   });
 

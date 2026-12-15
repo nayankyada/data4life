@@ -428,7 +428,6 @@ export type JobsPage = {
   _rev: string;
   language?: string;
   title: string;
-  slug?: Slug;
   sections?: PageBuilder;
   seo?: Seo;
 };
@@ -441,7 +440,6 @@ export type ProductsPage = {
   _rev: string;
   language?: string;
   title: string;
-  slug?: Slug;
   sections?: PageBuilder;
   seo?: Seo;
 };
@@ -454,7 +452,6 @@ export type AboutPage = {
   _rev: string;
   language?: string;
   title: string;
-  slug?: Slug;
   sections?: PageBuilder;
   seo?: Seo;
 };
@@ -479,7 +476,6 @@ export type ProductDetail = {
   _rev: string;
   language?: string;
   name: string;
-  tokenKey: string;
   slug?: Slug;
   summary?: string;
   logo?: {
@@ -837,14 +833,13 @@ export type AllSanitySchemaTypes =
 
 // Source: sanity/lib/query.ts
 // Variable: homePageQuery
-// Query: *[_type == "home" && language == $language][0]{    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  "parentSlug": select(    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current  ),  seo,    sections[]{    ...,    _type == "hero" => {      actions[]{  _key,  linkType,  label,  url,  openInNewTab,  "page": page->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  "parentSlug": select(    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current  )}}    },    _type == "callToAction" => {      action{  _key,  linkType,  label,  url,  openInNewTab,  "page": page->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  "parentSlug": select(    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current  )}}    },    _type == "textWithImage" => {      body[]{  ...,  children[]{    ...,    _type == "productName" => {"name": product->name}  }}    },    _type == "productCards" => {      "cards": select(        count(cards) > 0 => cards[]{          _key,          "description": coalesce(description, product->summary),          "product": product->{    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  "parentSlug": select(    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current  ),  logo}        },        *[_type == "productDetail" && language == $language] | order(name asc){          "_key": _id,          "description": summary,          "product": {    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  "parentSlug": select(    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current  ),  logo}        }      )    },    _type == "jobList" => {      "jobs": *[_type == "jobDetail" && language == $language] | order(title asc){          _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  "parentSlug": select(    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current  ),        department,        location,        employmentType,        summary      }    }  },    "translations": *[_type == "translation.metadata" && references(^._id)][0]    .translations[].value->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  "parentSlug": select(    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current  )}}
+// Query: *[_type == "home" && language == $language][0]{    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  seo,    sections[]{    ...,    _type == "hero" => {      actions[]{  _key,  linkType,  label,  url,  openInNewTab,  "page": page->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}}    },    _type == "callToAction" => {      action{  _key,  linkType,  label,  url,  openInNewTab,  "page": page->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}}    },    _type == "textWithImage" => {      body[]{  ...,  children[]{    ...,    _type == "productName" => {"name": product->name}  }}    },    _type == "productCards" => {      "cards": select(        count(cards) > 0 => cards[]{          _key,          "description": coalesce(description, product->summary),          "product": product->{    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  logo}        },        *[_type == "productDetail" && language == $language] | order(name asc){          "_key": _id,          "description": summary,          "product": {    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  logo}        }      )    },    _type == "jobList" => {      "jobs": *[_type == "jobDetail" && language == $language] | order(title asc){          _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,        department,        location,        employmentType,        summary      }    }  },    "translations": *[_type == "translation.metadata" && references(^._id)][0]    .translations[].value->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}}
 export type HomePageQueryResult = {
   _id: string;
   _type: "home";
   language: string | null;
   title: string;
   slug: null;
-  parentSlug: null;
   seo: Seo | null;
   sections: Array<
     | {
@@ -864,8 +859,7 @@ export type HomePageQueryResult = {
                 _type: "aboutPage";
                 language: string | null;
                 title: string;
-                slug: string | null;
-                parentSlug: null;
+                slug: null;
               }
             | {
                 _id: string;
@@ -873,7 +867,6 @@ export type HomePageQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
-                parentSlug: null;
               }
             | {
                 _id: string;
@@ -881,15 +874,13 @@ export type HomePageQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
-                parentSlug: string | null;
               }
             | {
                 _id: string;
                 _type: "jobsPage";
                 language: string | null;
                 title: string;
-                slug: string | null;
-                parentSlug: null;
+                slug: null;
               }
             | {
                 _id: string;
@@ -897,15 +888,13 @@ export type HomePageQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
-                parentSlug: string | null;
               }
             | {
                 _id: string;
                 _type: "productsPage";
                 language: string | null;
                 title: string;
-                slug: string | null;
-                parentSlug: null;
+                slug: null;
               }
             | null;
         };
@@ -935,8 +924,7 @@ export type HomePageQueryResult = {
                 _type: "aboutPage";
                 language: string | null;
                 title: string;
-                slug: string | null;
-                parentSlug: null;
+                slug: null;
               }
             | {
                 _id: string;
@@ -944,7 +932,6 @@ export type HomePageQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
-                parentSlug: null;
               }
             | {
                 _id: string;
@@ -952,15 +939,13 @@ export type HomePageQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
-                parentSlug: string | null;
               }
             | {
                 _id: string;
                 _type: "jobsPage";
                 language: string | null;
                 title: string;
-                slug: string | null;
-                parentSlug: null;
+                slug: null;
               }
             | {
                 _id: string;
@@ -968,15 +953,13 @@ export type HomePageQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
-                parentSlug: string | null;
               }
             | {
                 _id: string;
                 _type: "productsPage";
                 language: string | null;
                 title: string;
-                slug: string | null;
-                parentSlug: null;
+                slug: null;
               }
             | null;
         }> | null;
@@ -993,7 +976,6 @@ export type HomePageQueryResult = {
           language: string | null;
           title: string;
           slug: string | null;
-          parentSlug: string | null;
           department: string | null;
           location: string;
           employmentType: "fullTime" | "internship" | "partTime" | "workingStudent" | null;
@@ -1015,7 +997,6 @@ export type HomePageQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
-                parentSlug: string | null;
                 logo: {
                   asset?: SanityImageAssetReference;
                   media?: unknown;
@@ -1035,7 +1016,6 @@ export type HomePageQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
-                parentSlug: string | null;
                 logo: {
                   asset?: SanityImageAssetReference;
                   media?: unknown;
@@ -1125,8 +1105,7 @@ export type HomePageQueryResult = {
         _type: "aboutPage";
         language: string | null;
         title: string;
-        slug: string | null;
-        parentSlug: null;
+        slug: null;
       }
     | {
         _id: string;
@@ -1134,7 +1113,6 @@ export type HomePageQueryResult = {
         language: string | null;
         title: string;
         slug: null;
-        parentSlug: null;
       }
     | {
         _id: string;
@@ -1142,15 +1120,13 @@ export type HomePageQueryResult = {
         language: string | null;
         title: string;
         slug: string | null;
-        parentSlug: string | null;
       }
     | {
         _id: string;
         _type: "jobsPage";
         language: string | null;
         title: string;
-        slug: string | null;
-        parentSlug: null;
+        slug: null;
       }
     | {
         _id: string;
@@ -1158,1493 +1134,1406 @@ export type HomePageQueryResult = {
         language: string | null;
         title: string;
         slug: string | null;
-        parentSlug: string | null;
       }
     | {
         _id: string;
         _type: "productsPage";
         language: string | null;
         title: string;
-        slug: string | null;
-        parentSlug: null;
+        slug: null;
       }
     | null
   > | null;
 } | null;
 
 // Source: sanity/lib/query.ts
-// Variable: topLevelPageQuery
-// Query: *[    _type in ["aboutPage", "productsPage", "jobsPage"] &&    language == $language &&    slug.current == $slug  ][0]{    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  "parentSlug": select(    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current  ),  seo,    sections[]{    ...,    _type == "hero" => {      actions[]{  _key,  linkType,  label,  url,  openInNewTab,  "page": page->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  "parentSlug": select(    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current  )}}    },    _type == "callToAction" => {      action{  _key,  linkType,  label,  url,  openInNewTab,  "page": page->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  "parentSlug": select(    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current  )}}    },    _type == "textWithImage" => {      body[]{  ...,  children[]{    ...,    _type == "productName" => {"name": product->name}  }}    },    _type == "productCards" => {      "cards": select(        count(cards) > 0 => cards[]{          _key,          "description": coalesce(description, product->summary),          "product": product->{    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  "parentSlug": select(    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current  ),  logo}        },        *[_type == "productDetail" && language == $language] | order(name asc){          "_key": _id,          "description": summary,          "product": {    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  "parentSlug": select(    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current  ),  logo}        }      )    },    _type == "jobList" => {      "jobs": *[_type == "jobDetail" && language == $language] | order(title asc){          _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  "parentSlug": select(    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current  ),        department,        location,        employmentType,        summary      }    }  },    "translations": *[_type == "translation.metadata" && references(^._id)][0]    .translations[].value->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  "parentSlug": select(    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current  )}}
-export type TopLevelPageQueryResult =
-  | {
-      _id: string;
-      _type: "aboutPage";
-      language: string | null;
-      title: string;
-      slug: string | null;
-      parentSlug: null;
-      seo: Seo | null;
-      sections: Array<
-        | {
-            _key: string;
-            _type: "callToAction";
-            heading: string;
-            text?: string;
-            action: {
-              _key: null;
-              linkType: "external" | "internal";
-              label: string | null;
-              url: string | null;
-              openInNewTab: boolean | null;
-              page:
-                | {
-                    _id: string;
-                    _type: "aboutPage";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: null;
-                  }
-                | {
-                    _id: string;
-                    _type: "home";
-                    language: string | null;
-                    title: string;
-                    slug: null;
-                    parentSlug: null;
-                  }
-                | {
-                    _id: string;
-                    _type: "jobDetail";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: string | null;
-                  }
-                | {
-                    _id: string;
-                    _type: "jobsPage";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: null;
-                  }
-                | {
-                    _id: string;
-                    _type: "productDetail";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: string | null;
-                  }
-                | {
-                    _id: string;
-                    _type: "productsPage";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: null;
-                  }
-                | null;
-            };
-          }
-        | {
-            _key: string;
-            _type: "hero";
-            heading: string;
-            text?: string;
-            image?: {
-              asset?: SanityImageAssetReference;
-              media?: unknown;
-              hotspot?: SanityImageHotspot;
-              crop?: SanityImageCrop;
-              alt: string;
-              _type: "image";
-            };
-            actions: Array<{
+// Variable: aboutPageQuery
+// Query: *[_type == "aboutPage" && language == $language][0]{    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  seo,    sections[]{    ...,    _type == "hero" => {      actions[]{  _key,  linkType,  label,  url,  openInNewTab,  "page": page->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}}    },    _type == "callToAction" => {      action{  _key,  linkType,  label,  url,  openInNewTab,  "page": page->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}}    },    _type == "textWithImage" => {      body[]{  ...,  children[]{    ...,    _type == "productName" => {"name": product->name}  }}    },    _type == "productCards" => {      "cards": select(        count(cards) > 0 => cards[]{          _key,          "description": coalesce(description, product->summary),          "product": product->{    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  logo}        },        *[_type == "productDetail" && language == $language] | order(name asc){          "_key": _id,          "description": summary,          "product": {    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  logo}        }      )    },    _type == "jobList" => {      "jobs": *[_type == "jobDetail" && language == $language] | order(title asc){          _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,        department,        location,        employmentType,        summary      }    }  },    "translations": *[_type == "translation.metadata" && references(^._id)][0]    .translations[].value->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}}
+export type AboutPageQueryResult = {
+  _id: string;
+  _type: "aboutPage";
+  language: string | null;
+  title: string;
+  slug: null;
+  seo: Seo | null;
+  sections: Array<
+    | {
+        _key: string;
+        _type: "callToAction";
+        heading: string;
+        text?: string;
+        action: {
+          _key: null;
+          linkType: "external" | "internal";
+          label: string | null;
+          url: string | null;
+          openInNewTab: boolean | null;
+          page:
+            | {
+                _id: string;
+                _type: "aboutPage";
+                language: string | null;
+                title: string;
+                slug: null;
+              }
+            | {
+                _id: string;
+                _type: "home";
+                language: string | null;
+                title: string;
+                slug: null;
+              }
+            | {
+                _id: string;
+                _type: "jobDetail";
+                language: string | null;
+                title: string;
+                slug: string | null;
+              }
+            | {
+                _id: string;
+                _type: "jobsPage";
+                language: string | null;
+                title: string;
+                slug: null;
+              }
+            | {
+                _id: string;
+                _type: "productDetail";
+                language: string | null;
+                title: string;
+                slug: string | null;
+              }
+            | {
+                _id: string;
+                _type: "productsPage";
+                language: string | null;
+                title: string;
+                slug: null;
+              }
+            | null;
+        };
+      }
+    | {
+        _key: string;
+        _type: "hero";
+        heading: string;
+        text?: string;
+        image?: {
+          asset?: SanityImageAssetReference;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          alt: string;
+          _type: "image";
+        };
+        actions: Array<{
+          _key: string;
+          linkType: "external" | "internal";
+          label: string | null;
+          url: string | null;
+          openInNewTab: boolean | null;
+          page:
+            | {
+                _id: string;
+                _type: "aboutPage";
+                language: string | null;
+                title: string;
+                slug: null;
+              }
+            | {
+                _id: string;
+                _type: "home";
+                language: string | null;
+                title: string;
+                slug: null;
+              }
+            | {
+                _id: string;
+                _type: "jobDetail";
+                language: string | null;
+                title: string;
+                slug: string | null;
+              }
+            | {
+                _id: string;
+                _type: "jobsPage";
+                language: string | null;
+                title: string;
+                slug: null;
+              }
+            | {
+                _id: string;
+                _type: "productDetail";
+                language: string | null;
+                title: string;
+                slug: string | null;
+              }
+            | {
+                _id: string;
+                _type: "productsPage";
+                language: string | null;
+                title: string;
+                slug: null;
+              }
+            | null;
+        }> | null;
+      }
+    | {
+        _key: string;
+        _type: "jobList";
+        heading?: string;
+        intro?: string;
+        emptyText?: string;
+        jobs: Array<{
+          _id: string;
+          _type: "jobDetail";
+          language: string | null;
+          title: string;
+          slug: string | null;
+          department: string | null;
+          location: string;
+          employmentType: "fullTime" | "internship" | "partTime" | "workingStudent" | null;
+          summary: string | null;
+        }>;
+      }
+    | {
+        _key: string;
+        _type: "productCards";
+        heading?: string;
+        intro?: string;
+        cards:
+          | Array<{
               _key: string;
-              linkType: "external" | "internal";
-              label: string | null;
-              url: string | null;
-              openInNewTab: boolean | null;
-              page:
-                | {
-                    _id: string;
-                    _type: "aboutPage";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: null;
-                  }
-                | {
-                    _id: string;
-                    _type: "home";
-                    language: string | null;
-                    title: string;
-                    slug: null;
-                    parentSlug: null;
-                  }
-                | {
-                    _id: string;
-                    _type: "jobDetail";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: string | null;
-                  }
-                | {
-                    _id: string;
-                    _type: "jobsPage";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: null;
-                  }
-                | {
-                    _id: string;
-                    _type: "productDetail";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: string | null;
-                  }
-                | {
-                    _id: string;
-                    _type: "productsPage";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: null;
-                  }
-                | null;
-            }> | null;
-          }
-        | {
-            _key: string;
-            _type: "jobList";
-            heading?: string;
-            intro?: string;
-            emptyText?: string;
-            jobs: Array<{
-              _id: string;
-              _type: "jobDetail";
-              language: string | null;
-              title: string;
-              slug: string | null;
-              parentSlug: string | null;
-              department: string | null;
-              location: string;
-              employmentType: "fullTime" | "internship" | "partTime" | "workingStudent" | null;
-              summary: string | null;
-            }>;
-          }
-        | {
-            _key: string;
-            _type: "productCards";
-            heading?: string;
-            intro?: string;
-            cards:
-              | Array<{
-                  _key: string;
-                  description: string | null;
-                  product: {
-                    _id: string;
-                    _type: "productDetail";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: string | null;
-                    logo: {
-                      asset?: SanityImageAssetReference;
-                      media?: unknown;
-                      hotspot?: SanityImageHotspot;
-                      crop?: SanityImageCrop;
-                      alt: string;
-                      _type: "image";
-                    } | null;
-                  };
-                }>
-              | Array<{
-                  _key: string;
-                  description: string | null;
-                  product: {
-                    _id: string;
-                    _type: "productDetail";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: string | null;
-                    logo: {
-                      asset?: SanityImageAssetReference;
-                      media?: unknown;
-                      hotspot?: SanityImageHotspot;
-                      crop?: SanityImageCrop;
-                      alt: string;
-                      _type: "image";
-                    } | null;
-                  };
-                }>
-              | null;
-          }
-        | {
-            _key: string;
-            _type: "stats";
-            heading?: string;
-            intro?: string;
-            items: Array<{
-              value: string;
-              label: string;
-              source: Source;
-              _type: "stat";
-              _key: string;
-            }>;
-          }
-        | {
-            _key: string;
-            _type: "textWithImage";
-            heading?: string;
-            body: Array<
-              | {
-                  children: Array<
-                    | {
-                        product: ProductDetailReference;
-                        _type: "productName";
-                        _key: string;
-                        name: string;
-                      }
-                    | {
-                        marks?: Array<string>;
-                        text?: string;
-                        _type: "span";
-                        _key: string;
-                      }
-                  > | null;
-                  style?: "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
-                  listItem?: "bullet" | "number";
-                  markDefs?: Array<
-                    | ({
-                        _key: string;
-                      } & TextColor)
-                    | {
-                        href?: string;
-                        _type: "link";
-                        _key: string;
-                      }
-                  >;
-                  level?: number;
-                  _type: "block";
-                  _key: string;
-                }
-              | {
+              description: string | null;
+              product: {
+                _id: string;
+                _type: "productDetail";
+                language: string | null;
+                title: string;
+                slug: string | null;
+                logo: {
                   asset?: SanityImageAssetReference;
                   media?: unknown;
                   hotspot?: SanityImageHotspot;
                   crop?: SanityImageCrop;
                   alt: string;
                   _type: "image";
-                  _key: string;
-                  children: null;
-                }
-            >;
-            image: {
-              asset?: SanityImageAssetReference;
-              media?: unknown;
-              hotspot?: SanityImageHotspot;
-              crop?: SanityImageCrop;
-              alt: string;
-              _type: "image";
-            };
-            imagePlacement?: "end" | "start";
-          }
-      > | null;
-      translations: Array<
-        | {
-            _id: string;
-            _type: "aboutPage";
-            language: string | null;
-            title: string;
-            slug: string | null;
-            parentSlug: null;
-          }
-        | {
-            _id: string;
-            _type: "home";
-            language: string | null;
-            title: string;
-            slug: null;
-            parentSlug: null;
-          }
-        | {
-            _id: string;
-            _type: "jobDetail";
-            language: string | null;
-            title: string;
-            slug: string | null;
-            parentSlug: string | null;
-          }
-        | {
-            _id: string;
-            _type: "jobsPage";
-            language: string | null;
-            title: string;
-            slug: string | null;
-            parentSlug: null;
-          }
-        | {
-            _id: string;
-            _type: "productDetail";
-            language: string | null;
-            title: string;
-            slug: string | null;
-            parentSlug: string | null;
-          }
-        | {
-            _id: string;
-            _type: "productsPage";
-            language: string | null;
-            title: string;
-            slug: string | null;
-            parentSlug: null;
-          }
-        | null
-      > | null;
-    }
-  | {
-      _id: string;
-      _type: "jobsPage";
-      language: string | null;
-      title: string;
-      slug: string | null;
-      parentSlug: null;
-      seo: Seo | null;
-      sections: Array<
-        | {
-            _key: string;
-            _type: "callToAction";
-            heading: string;
-            text?: string;
-            action: {
-              _key: null;
-              linkType: "external" | "internal";
-              label: string | null;
-              url: string | null;
-              openInNewTab: boolean | null;
-              page:
-                | {
-                    _id: string;
-                    _type: "aboutPage";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: null;
-                  }
-                | {
-                    _id: string;
-                    _type: "home";
-                    language: string | null;
-                    title: string;
-                    slug: null;
-                    parentSlug: null;
-                  }
-                | {
-                    _id: string;
-                    _type: "jobDetail";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: string | null;
-                  }
-                | {
-                    _id: string;
-                    _type: "jobsPage";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: null;
-                  }
-                | {
-                    _id: string;
-                    _type: "productDetail";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: string | null;
-                  }
-                | {
-                    _id: string;
-                    _type: "productsPage";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: null;
-                  }
-                | null;
-            };
-          }
-        | {
-            _key: string;
-            _type: "hero";
-            heading: string;
-            text?: string;
-            image?: {
-              asset?: SanityImageAssetReference;
-              media?: unknown;
-              hotspot?: SanityImageHotspot;
-              crop?: SanityImageCrop;
-              alt: string;
-              _type: "image";
-            };
-            actions: Array<{
+                } | null;
+              };
+            }>
+          | Array<{
               _key: string;
-              linkType: "external" | "internal";
-              label: string | null;
-              url: string | null;
-              openInNewTab: boolean | null;
-              page:
-                | {
-                    _id: string;
-                    _type: "aboutPage";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: null;
-                  }
-                | {
-                    _id: string;
-                    _type: "home";
-                    language: string | null;
-                    title: string;
-                    slug: null;
-                    parentSlug: null;
-                  }
-                | {
-                    _id: string;
-                    _type: "jobDetail";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: string | null;
-                  }
-                | {
-                    _id: string;
-                    _type: "jobsPage";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: null;
-                  }
-                | {
-                    _id: string;
-                    _type: "productDetail";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: string | null;
-                  }
-                | {
-                    _id: string;
-                    _type: "productsPage";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: null;
-                  }
-                | null;
-            }> | null;
-          }
-        | {
-            _key: string;
-            _type: "jobList";
-            heading?: string;
-            intro?: string;
-            emptyText?: string;
-            jobs: Array<{
-              _id: string;
-              _type: "jobDetail";
-              language: string | null;
-              title: string;
-              slug: string | null;
-              parentSlug: string | null;
-              department: string | null;
-              location: string;
-              employmentType: "fullTime" | "internship" | "partTime" | "workingStudent" | null;
-              summary: string | null;
-            }>;
-          }
-        | {
-            _key: string;
-            _type: "productCards";
-            heading?: string;
-            intro?: string;
-            cards:
-              | Array<{
-                  _key: string;
-                  description: string | null;
-                  product: {
-                    _id: string;
-                    _type: "productDetail";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: string | null;
-                    logo: {
-                      asset?: SanityImageAssetReference;
-                      media?: unknown;
-                      hotspot?: SanityImageHotspot;
-                      crop?: SanityImageCrop;
-                      alt: string;
-                      _type: "image";
-                    } | null;
-                  };
-                }>
-              | Array<{
-                  _key: string;
-                  description: string | null;
-                  product: {
-                    _id: string;
-                    _type: "productDetail";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: string | null;
-                    logo: {
-                      asset?: SanityImageAssetReference;
-                      media?: unknown;
-                      hotspot?: SanityImageHotspot;
-                      crop?: SanityImageCrop;
-                      alt: string;
-                      _type: "image";
-                    } | null;
-                  };
-                }>
-              | null;
-          }
-        | {
-            _key: string;
-            _type: "stats";
-            heading?: string;
-            intro?: string;
-            items: Array<{
-              value: string;
-              label: string;
-              source: Source;
-              _type: "stat";
-              _key: string;
-            }>;
-          }
-        | {
-            _key: string;
-            _type: "textWithImage";
-            heading?: string;
-            body: Array<
-              | {
-                  children: Array<
-                    | {
-                        product: ProductDetailReference;
-                        _type: "productName";
-                        _key: string;
-                        name: string;
-                      }
-                    | {
-                        marks?: Array<string>;
-                        text?: string;
-                        _type: "span";
-                        _key: string;
-                      }
-                  > | null;
-                  style?: "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
-                  listItem?: "bullet" | "number";
-                  markDefs?: Array<
-                    | ({
-                        _key: string;
-                      } & TextColor)
-                    | {
-                        href?: string;
-                        _type: "link";
-                        _key: string;
-                      }
-                  >;
-                  level?: number;
-                  _type: "block";
-                  _key: string;
-                }
-              | {
+              description: string | null;
+              product: {
+                _id: string;
+                _type: "productDetail";
+                language: string | null;
+                title: string;
+                slug: string | null;
+                logo: {
                   asset?: SanityImageAssetReference;
                   media?: unknown;
                   hotspot?: SanityImageHotspot;
                   crop?: SanityImageCrop;
                   alt: string;
                   _type: "image";
-                  _key: string;
-                  children: null;
-                }
-            >;
-            image: {
-              asset?: SanityImageAssetReference;
-              media?: unknown;
-              hotspot?: SanityImageHotspot;
-              crop?: SanityImageCrop;
-              alt: string;
-              _type: "image";
-            };
-            imagePlacement?: "end" | "start";
-          }
-      > | null;
-      translations: Array<
-        | {
-            _id: string;
-            _type: "aboutPage";
-            language: string | null;
-            title: string;
-            slug: string | null;
-            parentSlug: null;
-          }
-        | {
-            _id: string;
-            _type: "home";
-            language: string | null;
-            title: string;
-            slug: null;
-            parentSlug: null;
-          }
-        | {
-            _id: string;
-            _type: "jobDetail";
-            language: string | null;
-            title: string;
-            slug: string | null;
-            parentSlug: string | null;
-          }
-        | {
-            _id: string;
-            _type: "jobsPage";
-            language: string | null;
-            title: string;
-            slug: string | null;
-            parentSlug: null;
-          }
-        | {
-            _id: string;
-            _type: "productDetail";
-            language: string | null;
-            title: string;
-            slug: string | null;
-            parentSlug: string | null;
-          }
-        | {
-            _id: string;
-            _type: "productsPage";
-            language: string | null;
-            title: string;
-            slug: string | null;
-            parentSlug: null;
-          }
-        | null
-      > | null;
-    }
-  | {
-      _id: string;
-      _type: "productsPage";
-      language: string | null;
-      title: string;
-      slug: string | null;
-      parentSlug: null;
-      seo: Seo | null;
-      sections: Array<
-        | {
-            _key: string;
-            _type: "callToAction";
-            heading: string;
-            text?: string;
-            action: {
-              _key: null;
-              linkType: "external" | "internal";
-              label: string | null;
-              url: string | null;
-              openInNewTab: boolean | null;
-              page:
+                } | null;
+              };
+            }>
+          | null;
+      }
+    | {
+        _key: string;
+        _type: "stats";
+        heading?: string;
+        intro?: string;
+        items: Array<{
+          value: string;
+          label: string;
+          source: Source;
+          _type: "stat";
+          _key: string;
+        }>;
+      }
+    | {
+        _key: string;
+        _type: "textWithImage";
+        heading?: string;
+        body: Array<
+          | {
+              children: Array<
                 | {
-                    _id: string;
-                    _type: "aboutPage";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: null;
+                    product: ProductDetailReference;
+                    _type: "productName";
+                    _key: string;
+                    name: string;
                   }
                 | {
-                    _id: string;
-                    _type: "home";
-                    language: string | null;
-                    title: string;
-                    slug: null;
-                    parentSlug: null;
+                    marks?: Array<string>;
+                    text?: string;
+                    _type: "span";
+                    _key: string;
                   }
+              > | null;
+              style?: "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+              listItem?: "bullet" | "number";
+              markDefs?: Array<
+                | ({
+                    _key: string;
+                  } & TextColor)
                 | {
-                    _id: string;
-                    _type: "jobDetail";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: string | null;
+                    href?: string;
+                    _type: "link";
+                    _key: string;
                   }
-                | {
-                    _id: string;
-                    _type: "jobsPage";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: null;
-                  }
-                | {
-                    _id: string;
-                    _type: "productDetail";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: string | null;
-                  }
-                | {
-                    _id: string;
-                    _type: "productsPage";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: null;
-                  }
-                | null;
-            };
-          }
-        | {
-            _key: string;
-            _type: "hero";
-            heading: string;
-            text?: string;
-            image?: {
-              asset?: SanityImageAssetReference;
-              media?: unknown;
-              hotspot?: SanityImageHotspot;
-              crop?: SanityImageCrop;
-              alt: string;
-              _type: "image";
-            };
-            actions: Array<{
+              >;
+              level?: number;
+              _type: "block";
               _key: string;
-              linkType: "external" | "internal";
-              label: string | null;
-              url: string | null;
-              openInNewTab: boolean | null;
-              page:
-                | {
-                    _id: string;
-                    _type: "aboutPage";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: null;
-                  }
-                | {
-                    _id: string;
-                    _type: "home";
-                    language: string | null;
-                    title: string;
-                    slug: null;
-                    parentSlug: null;
-                  }
-                | {
-                    _id: string;
-                    _type: "jobDetail";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: string | null;
-                  }
-                | {
-                    _id: string;
-                    _type: "jobsPage";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: null;
-                  }
-                | {
-                    _id: string;
-                    _type: "productDetail";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: string | null;
-                  }
-                | {
-                    _id: string;
-                    _type: "productsPage";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: null;
-                  }
-                | null;
-            }> | null;
-          }
-        | {
-            _key: string;
-            _type: "jobList";
-            heading?: string;
-            intro?: string;
-            emptyText?: string;
-            jobs: Array<{
-              _id: string;
-              _type: "jobDetail";
-              language: string | null;
-              title: string;
-              slug: string | null;
-              parentSlug: string | null;
-              department: string | null;
-              location: string;
-              employmentType: "fullTime" | "internship" | "partTime" | "workingStudent" | null;
-              summary: string | null;
-            }>;
-          }
-        | {
-            _key: string;
-            _type: "productCards";
-            heading?: string;
-            intro?: string;
-            cards:
-              | Array<{
-                  _key: string;
-                  description: string | null;
-                  product: {
-                    _id: string;
-                    _type: "productDetail";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: string | null;
-                    logo: {
-                      asset?: SanityImageAssetReference;
-                      media?: unknown;
-                      hotspot?: SanityImageHotspot;
-                      crop?: SanityImageCrop;
-                      alt: string;
-                      _type: "image";
-                    } | null;
-                  };
-                }>
-              | Array<{
-                  _key: string;
-                  description: string | null;
-                  product: {
-                    _id: string;
-                    _type: "productDetail";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: string | null;
-                    logo: {
-                      asset?: SanityImageAssetReference;
-                      media?: unknown;
-                      hotspot?: SanityImageHotspot;
-                      crop?: SanityImageCrop;
-                      alt: string;
-                      _type: "image";
-                    } | null;
-                  };
-                }>
-              | null;
-          }
-        | {
-            _key: string;
-            _type: "stats";
-            heading?: string;
-            intro?: string;
-            items: Array<{
-              value: string;
-              label: string;
-              source: Source;
-              _type: "stat";
-              _key: string;
-            }>;
-          }
-        | {
-            _key: string;
-            _type: "textWithImage";
-            heading?: string;
-            body: Array<
-              | {
-                  children: Array<
-                    | {
-                        product: ProductDetailReference;
-                        _type: "productName";
-                        _key: string;
-                        name: string;
-                      }
-                    | {
-                        marks?: Array<string>;
-                        text?: string;
-                        _type: "span";
-                        _key: string;
-                      }
-                  > | null;
-                  style?: "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
-                  listItem?: "bullet" | "number";
-                  markDefs?: Array<
-                    | ({
-                        _key: string;
-                      } & TextColor)
-                    | {
-                        href?: string;
-                        _type: "link";
-                        _key: string;
-                      }
-                  >;
-                  level?: number;
-                  _type: "block";
-                  _key: string;
-                }
-              | {
-                  asset?: SanityImageAssetReference;
-                  media?: unknown;
-                  hotspot?: SanityImageHotspot;
-                  crop?: SanityImageCrop;
-                  alt: string;
-                  _type: "image";
-                  _key: string;
-                  children: null;
-                }
-            >;
-            image: {
+            }
+          | {
               asset?: SanityImageAssetReference;
               media?: unknown;
               hotspot?: SanityImageHotspot;
               crop?: SanityImageCrop;
               alt: string;
               _type: "image";
-            };
-            imagePlacement?: "end" | "start";
-          }
-      > | null;
-      translations: Array<
-        | {
-            _id: string;
-            _type: "aboutPage";
-            language: string | null;
-            title: string;
-            slug: string | null;
-            parentSlug: null;
-          }
-        | {
-            _id: string;
-            _type: "home";
-            language: string | null;
-            title: string;
-            slug: null;
-            parentSlug: null;
-          }
-        | {
-            _id: string;
-            _type: "jobDetail";
-            language: string | null;
-            title: string;
-            slug: string | null;
-            parentSlug: string | null;
-          }
-        | {
-            _id: string;
-            _type: "jobsPage";
-            language: string | null;
-            title: string;
-            slug: string | null;
-            parentSlug: null;
-          }
-        | {
-            _id: string;
-            _type: "productDetail";
-            language: string | null;
-            title: string;
-            slug: string | null;
-            parentSlug: string | null;
-          }
-        | {
-            _id: string;
-            _type: "productsPage";
-            language: string | null;
-            title: string;
-            slug: string | null;
-            parentSlug: null;
-          }
-        | null
-      > | null;
-    }
-  | null;
+              _key: string;
+              children: null;
+            }
+        >;
+        image: {
+          asset?: SanityImageAssetReference;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          alt: string;
+          _type: "image";
+        };
+        imagePlacement?: "end" | "start";
+      }
+  > | null;
+  translations: Array<
+    | {
+        _id: string;
+        _type: "aboutPage";
+        language: string | null;
+        title: string;
+        slug: null;
+      }
+    | {
+        _id: string;
+        _type: "home";
+        language: string | null;
+        title: string;
+        slug: null;
+      }
+    | {
+        _id: string;
+        _type: "jobDetail";
+        language: string | null;
+        title: string;
+        slug: string | null;
+      }
+    | {
+        _id: string;
+        _type: "jobsPage";
+        language: string | null;
+        title: string;
+        slug: null;
+      }
+    | {
+        _id: string;
+        _type: "productDetail";
+        language: string | null;
+        title: string;
+        slug: string | null;
+      }
+    | {
+        _id: string;
+        _type: "productsPage";
+        language: string | null;
+        title: string;
+        slug: null;
+      }
+    | null
+  > | null;
+} | null;
 
 // Source: sanity/lib/query.ts
-// Variable: detailPageQuery
-// Query: *[    language == $language &&    slug.current == $slug &&    (      (_type == "productDetail" && *[_type == "productsPage" && language == $language][0].slug.current == $parent) ||      (_type == "jobDetail" && *[_type == "jobsPage" && language == $language][0].slug.current == $parent)    )  ][0]{        _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  "parentSlug": select(    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current  ),  seo,    sections[]{    ...,    _type == "hero" => {      actions[]{  _key,  linkType,  label,  url,  openInNewTab,  "page": page->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  "parentSlug": select(    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current  )}}    },    _type == "callToAction" => {      action{  _key,  linkType,  label,  url,  openInNewTab,  "page": page->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  "parentSlug": select(    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current  )}}    },    _type == "textWithImage" => {      body[]{  ...,  children[]{    ...,    _type == "productName" => {"name": product->name}  }}    },    _type == "productCards" => {      "cards": select(        count(cards) > 0 => cards[]{          _key,          "description": coalesce(description, product->summary),          "product": product->{    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  "parentSlug": select(    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current  ),  logo}        },        *[_type == "productDetail" && language == $language] | order(name asc){          "_key": _id,          "description": summary,          "product": {    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  "parentSlug": select(    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current  ),  logo}        }      )    },    _type == "jobList" => {      "jobs": *[_type == "jobDetail" && language == $language] | order(title asc){          _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  "parentSlug": select(    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current  ),        department,        location,        employmentType,        summary      }    }  },    "translations": *[_type == "translation.metadata" && references(^._id)][0]    .translations[].value->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  "parentSlug": select(    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current  )},    _type == "productDetail" => {summary, logo},    _type == "jobDetail" => {      department,      location,      employmentType,      summary,      applyUrl,      description[]{  ...,  children[]{    ...,    _type == "productName" => {"name": product->name}  }}    }  }
-export type DetailPageQueryResult =
-  | {
-      _id: string;
-      _type: "jobDetail";
-      language: string | null;
-      title: string;
-      slug: string | null;
-      parentSlug: string | null;
-      seo: Seo | null;
-      sections: null;
-      translations: Array<
-        | {
-            _id: string;
-            _type: "aboutPage";
-            language: string | null;
-            title: string;
-            slug: string | null;
-            parentSlug: null;
-          }
-        | {
-            _id: string;
-            _type: "home";
-            language: string | null;
-            title: string;
-            slug: null;
-            parentSlug: null;
-          }
-        | {
-            _id: string;
-            _type: "jobDetail";
-            language: string | null;
-            title: string;
-            slug: string | null;
-            parentSlug: string | null;
-          }
-        | {
-            _id: string;
-            _type: "jobsPage";
-            language: string | null;
-            title: string;
-            slug: string | null;
-            parentSlug: null;
-          }
-        | {
-            _id: string;
-            _type: "productDetail";
-            language: string | null;
-            title: string;
-            slug: string | null;
-            parentSlug: string | null;
-          }
-        | {
-            _id: string;
-            _type: "productsPage";
-            language: string | null;
-            title: string;
-            slug: string | null;
-            parentSlug: null;
-          }
-        | null
-      > | null;
-      department: string | null;
-      location: string;
-      employmentType: "fullTime" | "internship" | "partTime" | "workingStudent" | null;
-      summary: string | null;
-      applyUrl: string | null;
-      description: Array<
-        | {
-            children: Array<
-              | {
-                  product: ProductDetailReference;
-                  _type: "productName";
-                  _key: string;
-                  name: string;
-                }
-              | {
-                  marks?: Array<string>;
-                  text?: string;
-                  _type: "span";
-                  _key: string;
-                }
-            > | null;
-            style?: "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
-            listItem?: "bullet" | "number";
-            markDefs?: Array<
-              | ({
-                  _key: string;
-                } & TextColor)
-              | {
-                  href?: string;
-                  _type: "link";
-                  _key: string;
-                }
-            >;
-            level?: number;
-            _type: "block";
-            _key: string;
-          }
-        | {
-            asset?: SanityImageAssetReference;
-            media?: unknown;
-            hotspot?: SanityImageHotspot;
-            crop?: SanityImageCrop;
-            alt: string;
-            _type: "image";
-            _key: string;
-            children: null;
-          }
-      > | null;
-    }
-  | {
-      _id: string;
-      _type: "productDetail";
-      language: string | null;
-      title: string;
-      slug: string | null;
-      parentSlug: string | null;
-      seo: Seo | null;
-      sections: Array<
-        | {
-            _key: string;
-            _type: "callToAction";
-            heading: string;
-            text?: string;
-            action: {
-              _key: null;
-              linkType: "external" | "internal";
-              label: string | null;
-              url: string | null;
-              openInNewTab: boolean | null;
-              page:
-                | {
-                    _id: string;
-                    _type: "aboutPage";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: null;
-                  }
-                | {
-                    _id: string;
-                    _type: "home";
-                    language: string | null;
-                    title: string;
-                    slug: null;
-                    parentSlug: null;
-                  }
-                | {
-                    _id: string;
-                    _type: "jobDetail";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: string | null;
-                  }
-                | {
-                    _id: string;
-                    _type: "jobsPage";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: null;
-                  }
-                | {
-                    _id: string;
-                    _type: "productDetail";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: string | null;
-                  }
-                | {
-                    _id: string;
-                    _type: "productsPage";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: null;
-                  }
-                | null;
-            };
-          }
-        | {
-            _key: string;
-            _type: "hero";
-            heading: string;
-            text?: string;
-            image?: {
-              asset?: SanityImageAssetReference;
-              media?: unknown;
-              hotspot?: SanityImageHotspot;
-              crop?: SanityImageCrop;
-              alt: string;
-              _type: "image";
-            };
-            actions: Array<{
+// Variable: productsPageQuery
+// Query: *[_type == "productsPage" && language == $language][0]{    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  seo,    sections[]{    ...,    _type == "hero" => {      actions[]{  _key,  linkType,  label,  url,  openInNewTab,  "page": page->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}}    },    _type == "callToAction" => {      action{  _key,  linkType,  label,  url,  openInNewTab,  "page": page->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}}    },    _type == "textWithImage" => {      body[]{  ...,  children[]{    ...,    _type == "productName" => {"name": product->name}  }}    },    _type == "productCards" => {      "cards": select(        count(cards) > 0 => cards[]{          _key,          "description": coalesce(description, product->summary),          "product": product->{    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  logo}        },        *[_type == "productDetail" && language == $language] | order(name asc){          "_key": _id,          "description": summary,          "product": {    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  logo}        }      )    },    _type == "jobList" => {      "jobs": *[_type == "jobDetail" && language == $language] | order(title asc){          _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,        department,        location,        employmentType,        summary      }    }  },    "translations": *[_type == "translation.metadata" && references(^._id)][0]    .translations[].value->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}}
+export type ProductsPageQueryResult = {
+  _id: string;
+  _type: "productsPage";
+  language: string | null;
+  title: string;
+  slug: null;
+  seo: Seo | null;
+  sections: Array<
+    | {
+        _key: string;
+        _type: "callToAction";
+        heading: string;
+        text?: string;
+        action: {
+          _key: null;
+          linkType: "external" | "internal";
+          label: string | null;
+          url: string | null;
+          openInNewTab: boolean | null;
+          page:
+            | {
+                _id: string;
+                _type: "aboutPage";
+                language: string | null;
+                title: string;
+                slug: null;
+              }
+            | {
+                _id: string;
+                _type: "home";
+                language: string | null;
+                title: string;
+                slug: null;
+              }
+            | {
+                _id: string;
+                _type: "jobDetail";
+                language: string | null;
+                title: string;
+                slug: string | null;
+              }
+            | {
+                _id: string;
+                _type: "jobsPage";
+                language: string | null;
+                title: string;
+                slug: null;
+              }
+            | {
+                _id: string;
+                _type: "productDetail";
+                language: string | null;
+                title: string;
+                slug: string | null;
+              }
+            | {
+                _id: string;
+                _type: "productsPage";
+                language: string | null;
+                title: string;
+                slug: null;
+              }
+            | null;
+        };
+      }
+    | {
+        _key: string;
+        _type: "hero";
+        heading: string;
+        text?: string;
+        image?: {
+          asset?: SanityImageAssetReference;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          alt: string;
+          _type: "image";
+        };
+        actions: Array<{
+          _key: string;
+          linkType: "external" | "internal";
+          label: string | null;
+          url: string | null;
+          openInNewTab: boolean | null;
+          page:
+            | {
+                _id: string;
+                _type: "aboutPage";
+                language: string | null;
+                title: string;
+                slug: null;
+              }
+            | {
+                _id: string;
+                _type: "home";
+                language: string | null;
+                title: string;
+                slug: null;
+              }
+            | {
+                _id: string;
+                _type: "jobDetail";
+                language: string | null;
+                title: string;
+                slug: string | null;
+              }
+            | {
+                _id: string;
+                _type: "jobsPage";
+                language: string | null;
+                title: string;
+                slug: null;
+              }
+            | {
+                _id: string;
+                _type: "productDetail";
+                language: string | null;
+                title: string;
+                slug: string | null;
+              }
+            | {
+                _id: string;
+                _type: "productsPage";
+                language: string | null;
+                title: string;
+                slug: null;
+              }
+            | null;
+        }> | null;
+      }
+    | {
+        _key: string;
+        _type: "jobList";
+        heading?: string;
+        intro?: string;
+        emptyText?: string;
+        jobs: Array<{
+          _id: string;
+          _type: "jobDetail";
+          language: string | null;
+          title: string;
+          slug: string | null;
+          department: string | null;
+          location: string;
+          employmentType: "fullTime" | "internship" | "partTime" | "workingStudent" | null;
+          summary: string | null;
+        }>;
+      }
+    | {
+        _key: string;
+        _type: "productCards";
+        heading?: string;
+        intro?: string;
+        cards:
+          | Array<{
               _key: string;
-              linkType: "external" | "internal";
-              label: string | null;
-              url: string | null;
-              openInNewTab: boolean | null;
-              page:
-                | {
-                    _id: string;
-                    _type: "aboutPage";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: null;
-                  }
-                | {
-                    _id: string;
-                    _type: "home";
-                    language: string | null;
-                    title: string;
-                    slug: null;
-                    parentSlug: null;
-                  }
-                | {
-                    _id: string;
-                    _type: "jobDetail";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: string | null;
-                  }
-                | {
-                    _id: string;
-                    _type: "jobsPage";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: null;
-                  }
-                | {
-                    _id: string;
-                    _type: "productDetail";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: string | null;
-                  }
-                | {
-                    _id: string;
-                    _type: "productsPage";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: null;
-                  }
-                | null;
-            }> | null;
-          }
-        | {
-            _key: string;
-            _type: "jobList";
-            heading?: string;
-            intro?: string;
-            emptyText?: string;
-            jobs: Array<{
-              _id: string;
-              _type: "jobDetail";
-              language: string | null;
-              title: string;
-              slug: string | null;
-              parentSlug: string | null;
-              department: string | null;
-              location: string;
-              employmentType: "fullTime" | "internship" | "partTime" | "workingStudent" | null;
-              summary: string | null;
-            }>;
-          }
-        | {
-            _key: string;
-            _type: "productCards";
-            heading?: string;
-            intro?: string;
-            cards:
-              | Array<{
-                  _key: string;
-                  description: string | null;
-                  product: {
-                    _id: string;
-                    _type: "productDetail";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: string | null;
-                    logo: {
-                      asset?: SanityImageAssetReference;
-                      media?: unknown;
-                      hotspot?: SanityImageHotspot;
-                      crop?: SanityImageCrop;
-                      alt: string;
-                      _type: "image";
-                    } | null;
-                  };
-                }>
-              | Array<{
-                  _key: string;
-                  description: string | null;
-                  product: {
-                    _id: string;
-                    _type: "productDetail";
-                    language: string | null;
-                    title: string;
-                    slug: string | null;
-                    parentSlug: string | null;
-                    logo: {
-                      asset?: SanityImageAssetReference;
-                      media?: unknown;
-                      hotspot?: SanityImageHotspot;
-                      crop?: SanityImageCrop;
-                      alt: string;
-                      _type: "image";
-                    } | null;
-                  };
-                }>
-              | null;
-          }
-        | {
-            _key: string;
-            _type: "stats";
-            heading?: string;
-            intro?: string;
-            items: Array<{
-              value: string;
-              label: string;
-              source: Source;
-              _type: "stat";
-              _key: string;
-            }>;
-          }
-        | {
-            _key: string;
-            _type: "textWithImage";
-            heading?: string;
-            body: Array<
-              | {
-                  children: Array<
-                    | {
-                        product: ProductDetailReference;
-                        _type: "productName";
-                        _key: string;
-                        name: string;
-                      }
-                    | {
-                        marks?: Array<string>;
-                        text?: string;
-                        _type: "span";
-                        _key: string;
-                      }
-                  > | null;
-                  style?: "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
-                  listItem?: "bullet" | "number";
-                  markDefs?: Array<
-                    | ({
-                        _key: string;
-                      } & TextColor)
-                    | {
-                        href?: string;
-                        _type: "link";
-                        _key: string;
-                      }
-                  >;
-                  level?: number;
-                  _type: "block";
-                  _key: string;
-                }
-              | {
+              description: string | null;
+              product: {
+                _id: string;
+                _type: "productDetail";
+                language: string | null;
+                title: string;
+                slug: string | null;
+                logo: {
                   asset?: SanityImageAssetReference;
                   media?: unknown;
                   hotspot?: SanityImageHotspot;
                   crop?: SanityImageCrop;
                   alt: string;
                   _type: "image";
-                  _key: string;
-                  children: null;
-                }
-            >;
-            image: {
+                } | null;
+              };
+            }>
+          | Array<{
+              _key: string;
+              description: string | null;
+              product: {
+                _id: string;
+                _type: "productDetail";
+                language: string | null;
+                title: string;
+                slug: string | null;
+                logo: {
+                  asset?: SanityImageAssetReference;
+                  media?: unknown;
+                  hotspot?: SanityImageHotspot;
+                  crop?: SanityImageCrop;
+                  alt: string;
+                  _type: "image";
+                } | null;
+              };
+            }>
+          | null;
+      }
+    | {
+        _key: string;
+        _type: "stats";
+        heading?: string;
+        intro?: string;
+        items: Array<{
+          value: string;
+          label: string;
+          source: Source;
+          _type: "stat";
+          _key: string;
+        }>;
+      }
+    | {
+        _key: string;
+        _type: "textWithImage";
+        heading?: string;
+        body: Array<
+          | {
+              children: Array<
+                | {
+                    product: ProductDetailReference;
+                    _type: "productName";
+                    _key: string;
+                    name: string;
+                  }
+                | {
+                    marks?: Array<string>;
+                    text?: string;
+                    _type: "span";
+                    _key: string;
+                  }
+              > | null;
+              style?: "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+              listItem?: "bullet" | "number";
+              markDefs?: Array<
+                | ({
+                    _key: string;
+                  } & TextColor)
+                | {
+                    href?: string;
+                    _type: "link";
+                    _key: string;
+                  }
+              >;
+              level?: number;
+              _type: "block";
+              _key: string;
+            }
+          | {
               asset?: SanityImageAssetReference;
               media?: unknown;
               hotspot?: SanityImageHotspot;
               crop?: SanityImageCrop;
               alt: string;
               _type: "image";
-            };
-            imagePlacement?: "end" | "start";
-          }
-      > | null;
-      translations: Array<
-        | {
-            _id: string;
-            _type: "aboutPage";
-            language: string | null;
-            title: string;
-            slug: string | null;
-            parentSlug: null;
-          }
-        | {
-            _id: string;
-            _type: "home";
-            language: string | null;
-            title: string;
-            slug: null;
-            parentSlug: null;
-          }
-        | {
-            _id: string;
-            _type: "jobDetail";
-            language: string | null;
-            title: string;
-            slug: string | null;
-            parentSlug: string | null;
-          }
-        | {
-            _id: string;
-            _type: "jobsPage";
-            language: string | null;
-            title: string;
-            slug: string | null;
-            parentSlug: null;
-          }
-        | {
-            _id: string;
-            _type: "productDetail";
-            language: string | null;
-            title: string;
-            slug: string | null;
-            parentSlug: string | null;
-          }
-        | {
-            _id: string;
-            _type: "productsPage";
-            language: string | null;
-            title: string;
-            slug: string | null;
-            parentSlug: null;
-          }
-        | null
-      > | null;
-      summary: string | null;
-      logo: {
+              _key: string;
+              children: null;
+            }
+        >;
+        image: {
+          asset?: SanityImageAssetReference;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          alt: string;
+          _type: "image";
+        };
+        imagePlacement?: "end" | "start";
+      }
+  > | null;
+  translations: Array<
+    | {
+        _id: string;
+        _type: "aboutPage";
+        language: string | null;
+        title: string;
+        slug: null;
+      }
+    | {
+        _id: string;
+        _type: "home";
+        language: string | null;
+        title: string;
+        slug: null;
+      }
+    | {
+        _id: string;
+        _type: "jobDetail";
+        language: string | null;
+        title: string;
+        slug: string | null;
+      }
+    | {
+        _id: string;
+        _type: "jobsPage";
+        language: string | null;
+        title: string;
+        slug: null;
+      }
+    | {
+        _id: string;
+        _type: "productDetail";
+        language: string | null;
+        title: string;
+        slug: string | null;
+      }
+    | {
+        _id: string;
+        _type: "productsPage";
+        language: string | null;
+        title: string;
+        slug: null;
+      }
+    | null
+  > | null;
+} | null;
+
+// Source: sanity/lib/query.ts
+// Variable: jobsPageQuery
+// Query: *[_type == "jobsPage" && language == $language][0]{    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  seo,    sections[]{    ...,    _type == "hero" => {      actions[]{  _key,  linkType,  label,  url,  openInNewTab,  "page": page->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}}    },    _type == "callToAction" => {      action{  _key,  linkType,  label,  url,  openInNewTab,  "page": page->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}}    },    _type == "textWithImage" => {      body[]{  ...,  children[]{    ...,    _type == "productName" => {"name": product->name}  }}    },    _type == "productCards" => {      "cards": select(        count(cards) > 0 => cards[]{          _key,          "description": coalesce(description, product->summary),          "product": product->{    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  logo}        },        *[_type == "productDetail" && language == $language] | order(name asc){          "_key": _id,          "description": summary,          "product": {    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  logo}        }      )    },    _type == "jobList" => {      "jobs": *[_type == "jobDetail" && language == $language] | order(title asc){          _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,        department,        location,        employmentType,        summary      }    }  },    "translations": *[_type == "translation.metadata" && references(^._id)][0]    .translations[].value->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}}
+export type JobsPageQueryResult = {
+  _id: string;
+  _type: "jobsPage";
+  language: string | null;
+  title: string;
+  slug: null;
+  seo: Seo | null;
+  sections: Array<
+    | {
+        _key: string;
+        _type: "callToAction";
+        heading: string;
+        text?: string;
+        action: {
+          _key: null;
+          linkType: "external" | "internal";
+          label: string | null;
+          url: string | null;
+          openInNewTab: boolean | null;
+          page:
+            | {
+                _id: string;
+                _type: "aboutPage";
+                language: string | null;
+                title: string;
+                slug: null;
+              }
+            | {
+                _id: string;
+                _type: "home";
+                language: string | null;
+                title: string;
+                slug: null;
+              }
+            | {
+                _id: string;
+                _type: "jobDetail";
+                language: string | null;
+                title: string;
+                slug: string | null;
+              }
+            | {
+                _id: string;
+                _type: "jobsPage";
+                language: string | null;
+                title: string;
+                slug: null;
+              }
+            | {
+                _id: string;
+                _type: "productDetail";
+                language: string | null;
+                title: string;
+                slug: string | null;
+              }
+            | {
+                _id: string;
+                _type: "productsPage";
+                language: string | null;
+                title: string;
+                slug: null;
+              }
+            | null;
+        };
+      }
+    | {
+        _key: string;
+        _type: "hero";
+        heading: string;
+        text?: string;
+        image?: {
+          asset?: SanityImageAssetReference;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          alt: string;
+          _type: "image";
+        };
+        actions: Array<{
+          _key: string;
+          linkType: "external" | "internal";
+          label: string | null;
+          url: string | null;
+          openInNewTab: boolean | null;
+          page:
+            | {
+                _id: string;
+                _type: "aboutPage";
+                language: string | null;
+                title: string;
+                slug: null;
+              }
+            | {
+                _id: string;
+                _type: "home";
+                language: string | null;
+                title: string;
+                slug: null;
+              }
+            | {
+                _id: string;
+                _type: "jobDetail";
+                language: string | null;
+                title: string;
+                slug: string | null;
+              }
+            | {
+                _id: string;
+                _type: "jobsPage";
+                language: string | null;
+                title: string;
+                slug: null;
+              }
+            | {
+                _id: string;
+                _type: "productDetail";
+                language: string | null;
+                title: string;
+                slug: string | null;
+              }
+            | {
+                _id: string;
+                _type: "productsPage";
+                language: string | null;
+                title: string;
+                slug: null;
+              }
+            | null;
+        }> | null;
+      }
+    | {
+        _key: string;
+        _type: "jobList";
+        heading?: string;
+        intro?: string;
+        emptyText?: string;
+        jobs: Array<{
+          _id: string;
+          _type: "jobDetail";
+          language: string | null;
+          title: string;
+          slug: string | null;
+          department: string | null;
+          location: string;
+          employmentType: "fullTime" | "internship" | "partTime" | "workingStudent" | null;
+          summary: string | null;
+        }>;
+      }
+    | {
+        _key: string;
+        _type: "productCards";
+        heading?: string;
+        intro?: string;
+        cards:
+          | Array<{
+              _key: string;
+              description: string | null;
+              product: {
+                _id: string;
+                _type: "productDetail";
+                language: string | null;
+                title: string;
+                slug: string | null;
+                logo: {
+                  asset?: SanityImageAssetReference;
+                  media?: unknown;
+                  hotspot?: SanityImageHotspot;
+                  crop?: SanityImageCrop;
+                  alt: string;
+                  _type: "image";
+                } | null;
+              };
+            }>
+          | Array<{
+              _key: string;
+              description: string | null;
+              product: {
+                _id: string;
+                _type: "productDetail";
+                language: string | null;
+                title: string;
+                slug: string | null;
+                logo: {
+                  asset?: SanityImageAssetReference;
+                  media?: unknown;
+                  hotspot?: SanityImageHotspot;
+                  crop?: SanityImageCrop;
+                  alt: string;
+                  _type: "image";
+                } | null;
+              };
+            }>
+          | null;
+      }
+    | {
+        _key: string;
+        _type: "stats";
+        heading?: string;
+        intro?: string;
+        items: Array<{
+          value: string;
+          label: string;
+          source: Source;
+          _type: "stat";
+          _key: string;
+        }>;
+      }
+    | {
+        _key: string;
+        _type: "textWithImage";
+        heading?: string;
+        body: Array<
+          | {
+              children: Array<
+                | {
+                    product: ProductDetailReference;
+                    _type: "productName";
+                    _key: string;
+                    name: string;
+                  }
+                | {
+                    marks?: Array<string>;
+                    text?: string;
+                    _type: "span";
+                    _key: string;
+                  }
+              > | null;
+              style?: "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+              listItem?: "bullet" | "number";
+              markDefs?: Array<
+                | ({
+                    _key: string;
+                  } & TextColor)
+                | {
+                    href?: string;
+                    _type: "link";
+                    _key: string;
+                  }
+              >;
+              level?: number;
+              _type: "block";
+              _key: string;
+            }
+          | {
+              asset?: SanityImageAssetReference;
+              media?: unknown;
+              hotspot?: SanityImageHotspot;
+              crop?: SanityImageCrop;
+              alt: string;
+              _type: "image";
+              _key: string;
+              children: null;
+            }
+        >;
+        image: {
+          asset?: SanityImageAssetReference;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          alt: string;
+          _type: "image";
+        };
+        imagePlacement?: "end" | "start";
+      }
+  > | null;
+  translations: Array<
+    | {
+        _id: string;
+        _type: "aboutPage";
+        language: string | null;
+        title: string;
+        slug: null;
+      }
+    | {
+        _id: string;
+        _type: "home";
+        language: string | null;
+        title: string;
+        slug: null;
+      }
+    | {
+        _id: string;
+        _type: "jobDetail";
+        language: string | null;
+        title: string;
+        slug: string | null;
+      }
+    | {
+        _id: string;
+        _type: "jobsPage";
+        language: string | null;
+        title: string;
+        slug: null;
+      }
+    | {
+        _id: string;
+        _type: "productDetail";
+        language: string | null;
+        title: string;
+        slug: string | null;
+      }
+    | {
+        _id: string;
+        _type: "productsPage";
+        language: string | null;
+        title: string;
+        slug: null;
+      }
+    | null
+  > | null;
+} | null;
+
+// Source: sanity/lib/query.ts
+// Variable: productDetailQuery
+// Query: *[_type == "productDetail" && language == $language && slug.current == $slug][0]{        _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  seo,    sections[]{    ...,    _type == "hero" => {      actions[]{  _key,  linkType,  label,  url,  openInNewTab,  "page": page->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}}    },    _type == "callToAction" => {      action{  _key,  linkType,  label,  url,  openInNewTab,  "page": page->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}}    },    _type == "textWithImage" => {      body[]{  ...,  children[]{    ...,    _type == "productName" => {"name": product->name}  }}    },    _type == "productCards" => {      "cards": select(        count(cards) > 0 => cards[]{          _key,          "description": coalesce(description, product->summary),          "product": product->{    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  logo}        },        *[_type == "productDetail" && language == $language] | order(name asc){          "_key": _id,          "description": summary,          "product": {    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  logo}        }      )    },    _type == "jobList" => {      "jobs": *[_type == "jobDetail" && language == $language] | order(title asc){          _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,        department,        location,        employmentType,        summary      }    }  },    "translations": *[_type == "translation.metadata" && references(^._id)][0]    .translations[].value->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current},    summary,    logo  }
+export type ProductDetailQueryResult = {
+  _id: string;
+  _type: "productDetail";
+  language: string | null;
+  title: string;
+  slug: string | null;
+  seo: Seo | null;
+  sections: Array<
+    | {
+        _key: string;
+        _type: "callToAction";
+        heading: string;
+        text?: string;
+        action: {
+          _key: null;
+          linkType: "external" | "internal";
+          label: string | null;
+          url: string | null;
+          openInNewTab: boolean | null;
+          page:
+            | {
+                _id: string;
+                _type: "aboutPage";
+                language: string | null;
+                title: string;
+                slug: null;
+              }
+            | {
+                _id: string;
+                _type: "home";
+                language: string | null;
+                title: string;
+                slug: null;
+              }
+            | {
+                _id: string;
+                _type: "jobDetail";
+                language: string | null;
+                title: string;
+                slug: string | null;
+              }
+            | {
+                _id: string;
+                _type: "jobsPage";
+                language: string | null;
+                title: string;
+                slug: null;
+              }
+            | {
+                _id: string;
+                _type: "productDetail";
+                language: string | null;
+                title: string;
+                slug: string | null;
+              }
+            | {
+                _id: string;
+                _type: "productsPage";
+                language: string | null;
+                title: string;
+                slug: null;
+              }
+            | null;
+        };
+      }
+    | {
+        _key: string;
+        _type: "hero";
+        heading: string;
+        text?: string;
+        image?: {
+          asset?: SanityImageAssetReference;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          alt: string;
+          _type: "image";
+        };
+        actions: Array<{
+          _key: string;
+          linkType: "external" | "internal";
+          label: string | null;
+          url: string | null;
+          openInNewTab: boolean | null;
+          page:
+            | {
+                _id: string;
+                _type: "aboutPage";
+                language: string | null;
+                title: string;
+                slug: null;
+              }
+            | {
+                _id: string;
+                _type: "home";
+                language: string | null;
+                title: string;
+                slug: null;
+              }
+            | {
+                _id: string;
+                _type: "jobDetail";
+                language: string | null;
+                title: string;
+                slug: string | null;
+              }
+            | {
+                _id: string;
+                _type: "jobsPage";
+                language: string | null;
+                title: string;
+                slug: null;
+              }
+            | {
+                _id: string;
+                _type: "productDetail";
+                language: string | null;
+                title: string;
+                slug: string | null;
+              }
+            | {
+                _id: string;
+                _type: "productsPage";
+                language: string | null;
+                title: string;
+                slug: null;
+              }
+            | null;
+        }> | null;
+      }
+    | {
+        _key: string;
+        _type: "jobList";
+        heading?: string;
+        intro?: string;
+        emptyText?: string;
+        jobs: Array<{
+          _id: string;
+          _type: "jobDetail";
+          language: string | null;
+          title: string;
+          slug: string | null;
+          department: string | null;
+          location: string;
+          employmentType: "fullTime" | "internship" | "partTime" | "workingStudent" | null;
+          summary: string | null;
+        }>;
+      }
+    | {
+        _key: string;
+        _type: "productCards";
+        heading?: string;
+        intro?: string;
+        cards:
+          | Array<{
+              _key: string;
+              description: string | null;
+              product: {
+                _id: string;
+                _type: "productDetail";
+                language: string | null;
+                title: string;
+                slug: string | null;
+                logo: {
+                  asset?: SanityImageAssetReference;
+                  media?: unknown;
+                  hotspot?: SanityImageHotspot;
+                  crop?: SanityImageCrop;
+                  alt: string;
+                  _type: "image";
+                } | null;
+              };
+            }>
+          | Array<{
+              _key: string;
+              description: string | null;
+              product: {
+                _id: string;
+                _type: "productDetail";
+                language: string | null;
+                title: string;
+                slug: string | null;
+                logo: {
+                  asset?: SanityImageAssetReference;
+                  media?: unknown;
+                  hotspot?: SanityImageHotspot;
+                  crop?: SanityImageCrop;
+                  alt: string;
+                  _type: "image";
+                } | null;
+              };
+            }>
+          | null;
+      }
+    | {
+        _key: string;
+        _type: "stats";
+        heading?: string;
+        intro?: string;
+        items: Array<{
+          value: string;
+          label: string;
+          source: Source;
+          _type: "stat";
+          _key: string;
+        }>;
+      }
+    | {
+        _key: string;
+        _type: "textWithImage";
+        heading?: string;
+        body: Array<
+          | {
+              children: Array<
+                | {
+                    product: ProductDetailReference;
+                    _type: "productName";
+                    _key: string;
+                    name: string;
+                  }
+                | {
+                    marks?: Array<string>;
+                    text?: string;
+                    _type: "span";
+                    _key: string;
+                  }
+              > | null;
+              style?: "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+              listItem?: "bullet" | "number";
+              markDefs?: Array<
+                | ({
+                    _key: string;
+                  } & TextColor)
+                | {
+                    href?: string;
+                    _type: "link";
+                    _key: string;
+                  }
+              >;
+              level?: number;
+              _type: "block";
+              _key: string;
+            }
+          | {
+              asset?: SanityImageAssetReference;
+              media?: unknown;
+              hotspot?: SanityImageHotspot;
+              crop?: SanityImageCrop;
+              alt: string;
+              _type: "image";
+              _key: string;
+              children: null;
+            }
+        >;
+        image: {
+          asset?: SanityImageAssetReference;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          alt: string;
+          _type: "image";
+        };
+        imagePlacement?: "end" | "start";
+      }
+  > | null;
+  translations: Array<
+    | {
+        _id: string;
+        _type: "aboutPage";
+        language: string | null;
+        title: string;
+        slug: null;
+      }
+    | {
+        _id: string;
+        _type: "home";
+        language: string | null;
+        title: string;
+        slug: null;
+      }
+    | {
+        _id: string;
+        _type: "jobDetail";
+        language: string | null;
+        title: string;
+        slug: string | null;
+      }
+    | {
+        _id: string;
+        _type: "jobsPage";
+        language: string | null;
+        title: string;
+        slug: null;
+      }
+    | {
+        _id: string;
+        _type: "productDetail";
+        language: string | null;
+        title: string;
+        slug: string | null;
+      }
+    | {
+        _id: string;
+        _type: "productsPage";
+        language: string | null;
+        title: string;
+        slug: null;
+      }
+    | null
+  > | null;
+  summary: string | null;
+  logo: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt: string;
+    _type: "image";
+  } | null;
+} | null;
+
+// Source: sanity/lib/query.ts
+// Variable: jobDetailQuery
+// Query: *[_type == "jobDetail" && language == $language && slug.current == $slug][0]{        _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  seo,    sections[]{    ...,    _type == "hero" => {      actions[]{  _key,  linkType,  label,  url,  openInNewTab,  "page": page->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}}    },    _type == "callToAction" => {      action{  _key,  linkType,  label,  url,  openInNewTab,  "page": page->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}}    },    _type == "textWithImage" => {      body[]{  ...,  children[]{    ...,    _type == "productName" => {"name": product->name}  }}    },    _type == "productCards" => {      "cards": select(        count(cards) > 0 => cards[]{          _key,          "description": coalesce(description, product->summary),          "product": product->{    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  logo}        },        *[_type == "productDetail" && language == $language] | order(name asc){          "_key": _id,          "description": summary,          "product": {    _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  logo}        }      )    },    _type == "jobList" => {      "jobs": *[_type == "jobDetail" && language == $language] | order(title asc){          _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,        department,        location,        employmentType,        summary      }    }  },    "translations": *[_type == "translation.metadata" && references(^._id)][0]    .translations[].value->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current},    department,    location,    employmentType,    summary,    applyUrl,    description[]{  ...,  children[]{    ...,    _type == "productName" => {"name": product->name}  }}  }
+export type JobDetailQueryResult = {
+  _id: string;
+  _type: "jobDetail";
+  language: string | null;
+  title: string;
+  slug: string | null;
+  seo: Seo | null;
+  sections: null;
+  translations: Array<
+    | {
+        _id: string;
+        _type: "aboutPage";
+        language: string | null;
+        title: string;
+        slug: null;
+      }
+    | {
+        _id: string;
+        _type: "home";
+        language: string | null;
+        title: string;
+        slug: null;
+      }
+    | {
+        _id: string;
+        _type: "jobDetail";
+        language: string | null;
+        title: string;
+        slug: string | null;
+      }
+    | {
+        _id: string;
+        _type: "jobsPage";
+        language: string | null;
+        title: string;
+        slug: null;
+      }
+    | {
+        _id: string;
+        _type: "productDetail";
+        language: string | null;
+        title: string;
+        slug: string | null;
+      }
+    | {
+        _id: string;
+        _type: "productsPage";
+        language: string | null;
+        title: string;
+        slug: null;
+      }
+    | null
+  > | null;
+  department: string | null;
+  location: string;
+  employmentType: "fullTime" | "internship" | "partTime" | "workingStudent" | null;
+  summary: string | null;
+  applyUrl: string | null;
+  description: Array<
+    | {
+        children: Array<
+          | {
+              product: ProductDetailReference;
+              _type: "productName";
+              _key: string;
+              name: string;
+            }
+          | {
+              marks?: Array<string>;
+              text?: string;
+              _type: "span";
+              _key: string;
+            }
+        > | null;
+        style?: "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+        listItem?: "bullet" | "number";
+        markDefs?: Array<
+          | ({
+              _key: string;
+            } & TextColor)
+          | {
+              href?: string;
+              _type: "link";
+              _key: string;
+            }
+        >;
+        level?: number;
+        _type: "block";
+        _key: string;
+      }
+    | {
         asset?: SanityImageAssetReference;
         media?: unknown;
         hotspot?: SanityImageHotspot;
         crop?: SanityImageCrop;
         alt: string;
         _type: "image";
-      } | null;
-    }
-  | null;
+        _key: string;
+        children: null;
+      }
+  > | null;
+} | null;
 
 // Source: sanity/lib/query.ts
-// Variable: productTokensQuery
-// Query: *[_type == "productDetail" && language == $language && defined(tokenKey) && defined(name)]{    tokenKey,    name  }
-export type ProductTokensQueryResult = Array<{
-  tokenKey: string;
-  name: string;
-}>;
+// Variable: productSlugsQuery
+// Query: *[_type == "productDetail" && language == $language && defined(slug.current)].slug.current
+export type ProductSlugsQueryResult = Array<string | null>;
+
+// Source: sanity/lib/query.ts
+// Variable: jobSlugsQuery
+// Query: *[_type == "jobDetail" && language == $language && defined(slug.current)].slug.current
+export type JobSlugsQueryResult = Array<string | null>;
 
 // Source: sanity/lib/query.ts
 // Variable: settingsQuery
-// Query: *[_type == "siteSettings" && _id == "siteSettings"][0]{    organisationName,    "about": about[language == $language][0].value,    "primaryColor": primaryColor.value,    logo,    defaultSeoImage,    headerNavigation[]{  _key,  "page": @->{      _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  "parentSlug": select(    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current  ),      "translations": *[_type == "translation.metadata" && references(^._id)][0]    .translations[].value->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  "parentSlug": select(    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current  )}  }},    footerNavigation[]{  _key,  "page": @->{      _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  "parentSlug": select(    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current  ),      "translations": *[_type == "translation.metadata" && references(^._id)][0]    .translations[].value->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  "parentSlug": select(    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current  )}  }}  }
+// Query: *[_type == "siteSettings" && _id == "siteSettings"][0]{    organisationName,    "about": about[language == $language][0].value,    "primaryColor": primaryColor.value,    logo,    defaultSeoImage,    headerNavigation[]{  _key,  "page": @->{      _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,      "translations": *[_type == "translation.metadata" && references(^._id)][0]    .translations[].value->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}  }},    footerNavigation[]{  _key,  "page": @->{      _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,      "translations": *[_type == "translation.metadata" && references(^._id)][0]    .translations[].value->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}  }}  }
 export type SettingsQueryResult = {
   organisationName: string;
   about: string | null;
@@ -2672,16 +2561,14 @@ export type SettingsQueryResult = {
           _type: "aboutPage";
           language: string | null;
           title: string;
-          slug: string | null;
-          parentSlug: null;
+          slug: null;
           translations: Array<
             | {
                 _id: string;
                 _type: "aboutPage";
                 language: string | null;
                 title: string;
-                slug: string | null;
-                parentSlug: null;
+                slug: null;
               }
             | {
                 _id: string;
@@ -2689,7 +2576,6 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
-                parentSlug: null;
               }
             | {
                 _id: string;
@@ -2697,15 +2583,13 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
-                parentSlug: string | null;
               }
             | {
                 _id: string;
                 _type: "jobsPage";
                 language: string | null;
                 title: string;
-                slug: string | null;
-                parentSlug: null;
+                slug: null;
               }
             | {
                 _id: string;
@@ -2713,15 +2597,13 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
-                parentSlug: string | null;
               }
             | {
                 _id: string;
                 _type: "productsPage";
                 language: string | null;
                 title: string;
-                slug: string | null;
-                parentSlug: null;
+                slug: null;
               }
             | null
           > | null;
@@ -2735,15 +2617,13 @@ export type SettingsQueryResult = {
           language: string | null;
           title: string;
           slug: null;
-          parentSlug: null;
           translations: Array<
             | {
                 _id: string;
                 _type: "aboutPage";
                 language: string | null;
                 title: string;
-                slug: string | null;
-                parentSlug: null;
+                slug: null;
               }
             | {
                 _id: string;
@@ -2751,7 +2631,6 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
-                parentSlug: null;
               }
             | {
                 _id: string;
@@ -2759,15 +2638,13 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
-                parentSlug: string | null;
               }
             | {
                 _id: string;
                 _type: "jobsPage";
                 language: string | null;
                 title: string;
-                slug: string | null;
-                parentSlug: null;
+                slug: null;
               }
             | {
                 _id: string;
@@ -2775,15 +2652,13 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
-                parentSlug: string | null;
               }
             | {
                 _id: string;
                 _type: "productsPage";
                 language: string | null;
                 title: string;
-                slug: string | null;
-                parentSlug: null;
+                slug: null;
               }
             | null
           > | null;
@@ -2797,15 +2672,13 @@ export type SettingsQueryResult = {
           language: string | null;
           title: string;
           slug: string | null;
-          parentSlug: string | null;
           translations: Array<
             | {
                 _id: string;
                 _type: "aboutPage";
                 language: string | null;
                 title: string;
-                slug: string | null;
-                parentSlug: null;
+                slug: null;
               }
             | {
                 _id: string;
@@ -2813,7 +2686,6 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
-                parentSlug: null;
               }
             | {
                 _id: string;
@@ -2821,15 +2693,13 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
-                parentSlug: string | null;
               }
             | {
                 _id: string;
                 _type: "jobsPage";
                 language: string | null;
                 title: string;
-                slug: string | null;
-                parentSlug: null;
+                slug: null;
               }
             | {
                 _id: string;
@@ -2837,15 +2707,13 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
-                parentSlug: string | null;
               }
             | {
                 _id: string;
                 _type: "productsPage";
                 language: string | null;
                 title: string;
-                slug: string | null;
-                parentSlug: null;
+                slug: null;
               }
             | null
           > | null;
@@ -2858,16 +2726,14 @@ export type SettingsQueryResult = {
           _type: "jobsPage";
           language: string | null;
           title: string;
-          slug: string | null;
-          parentSlug: null;
+          slug: null;
           translations: Array<
             | {
                 _id: string;
                 _type: "aboutPage";
                 language: string | null;
                 title: string;
-                slug: string | null;
-                parentSlug: null;
+                slug: null;
               }
             | {
                 _id: string;
@@ -2875,7 +2741,6 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
-                parentSlug: null;
               }
             | {
                 _id: string;
@@ -2883,15 +2748,13 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
-                parentSlug: string | null;
               }
             | {
                 _id: string;
                 _type: "jobsPage";
                 language: string | null;
                 title: string;
-                slug: string | null;
-                parentSlug: null;
+                slug: null;
               }
             | {
                 _id: string;
@@ -2899,15 +2762,13 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
-                parentSlug: string | null;
               }
             | {
                 _id: string;
                 _type: "productsPage";
                 language: string | null;
                 title: string;
-                slug: string | null;
-                parentSlug: null;
+                slug: null;
               }
             | null
           > | null;
@@ -2921,15 +2782,13 @@ export type SettingsQueryResult = {
           language: string | null;
           title: string;
           slug: string | null;
-          parentSlug: string | null;
           translations: Array<
             | {
                 _id: string;
                 _type: "aboutPage";
                 language: string | null;
                 title: string;
-                slug: string | null;
-                parentSlug: null;
+                slug: null;
               }
             | {
                 _id: string;
@@ -2937,7 +2796,6 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
-                parentSlug: null;
               }
             | {
                 _id: string;
@@ -2945,15 +2803,13 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
-                parentSlug: string | null;
               }
             | {
                 _id: string;
                 _type: "jobsPage";
                 language: string | null;
                 title: string;
-                slug: string | null;
-                parentSlug: null;
+                slug: null;
               }
             | {
                 _id: string;
@@ -2961,15 +2817,13 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
-                parentSlug: string | null;
               }
             | {
                 _id: string;
                 _type: "productsPage";
                 language: string | null;
                 title: string;
-                slug: string | null;
-                parentSlug: null;
+                slug: null;
               }
             | null
           > | null;
@@ -2982,16 +2836,14 @@ export type SettingsQueryResult = {
           _type: "productsPage";
           language: string | null;
           title: string;
-          slug: string | null;
-          parentSlug: null;
+          slug: null;
           translations: Array<
             | {
                 _id: string;
                 _type: "aboutPage";
                 language: string | null;
                 title: string;
-                slug: string | null;
-                parentSlug: null;
+                slug: null;
               }
             | {
                 _id: string;
@@ -2999,7 +2851,6 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
-                parentSlug: null;
               }
             | {
                 _id: string;
@@ -3007,15 +2858,13 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
-                parentSlug: string | null;
               }
             | {
                 _id: string;
                 _type: "jobsPage";
                 language: string | null;
                 title: string;
-                slug: string | null;
-                parentSlug: null;
+                slug: null;
               }
             | {
                 _id: string;
@@ -3023,15 +2872,13 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
-                parentSlug: string | null;
               }
             | {
                 _id: string;
                 _type: "productsPage";
                 language: string | null;
                 title: string;
-                slug: string | null;
-                parentSlug: null;
+                slug: null;
               }
             | null
           > | null;
@@ -3046,16 +2893,14 @@ export type SettingsQueryResult = {
           _type: "aboutPage";
           language: string | null;
           title: string;
-          slug: string | null;
-          parentSlug: null;
+          slug: null;
           translations: Array<
             | {
                 _id: string;
                 _type: "aboutPage";
                 language: string | null;
                 title: string;
-                slug: string | null;
-                parentSlug: null;
+                slug: null;
               }
             | {
                 _id: string;
@@ -3063,7 +2908,6 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
-                parentSlug: null;
               }
             | {
                 _id: string;
@@ -3071,15 +2915,13 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
-                parentSlug: string | null;
               }
             | {
                 _id: string;
                 _type: "jobsPage";
                 language: string | null;
                 title: string;
-                slug: string | null;
-                parentSlug: null;
+                slug: null;
               }
             | {
                 _id: string;
@@ -3087,15 +2929,13 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
-                parentSlug: string | null;
               }
             | {
                 _id: string;
                 _type: "productsPage";
                 language: string | null;
                 title: string;
-                slug: string | null;
-                parentSlug: null;
+                slug: null;
               }
             | null
           > | null;
@@ -3109,15 +2949,13 @@ export type SettingsQueryResult = {
           language: string | null;
           title: string;
           slug: null;
-          parentSlug: null;
           translations: Array<
             | {
                 _id: string;
                 _type: "aboutPage";
                 language: string | null;
                 title: string;
-                slug: string | null;
-                parentSlug: null;
+                slug: null;
               }
             | {
                 _id: string;
@@ -3125,7 +2963,6 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
-                parentSlug: null;
               }
             | {
                 _id: string;
@@ -3133,15 +2970,13 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
-                parentSlug: string | null;
               }
             | {
                 _id: string;
                 _type: "jobsPage";
                 language: string | null;
                 title: string;
-                slug: string | null;
-                parentSlug: null;
+                slug: null;
               }
             | {
                 _id: string;
@@ -3149,15 +2984,13 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
-                parentSlug: string | null;
               }
             | {
                 _id: string;
                 _type: "productsPage";
                 language: string | null;
                 title: string;
-                slug: string | null;
-                parentSlug: null;
+                slug: null;
               }
             | null
           > | null;
@@ -3171,15 +3004,13 @@ export type SettingsQueryResult = {
           language: string | null;
           title: string;
           slug: string | null;
-          parentSlug: string | null;
           translations: Array<
             | {
                 _id: string;
                 _type: "aboutPage";
                 language: string | null;
                 title: string;
-                slug: string | null;
-                parentSlug: null;
+                slug: null;
               }
             | {
                 _id: string;
@@ -3187,7 +3018,6 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
-                parentSlug: null;
               }
             | {
                 _id: string;
@@ -3195,15 +3025,13 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
-                parentSlug: string | null;
               }
             | {
                 _id: string;
                 _type: "jobsPage";
                 language: string | null;
                 title: string;
-                slug: string | null;
-                parentSlug: null;
+                slug: null;
               }
             | {
                 _id: string;
@@ -3211,15 +3039,13 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
-                parentSlug: string | null;
               }
             | {
                 _id: string;
                 _type: "productsPage";
                 language: string | null;
                 title: string;
-                slug: string | null;
-                parentSlug: null;
+                slug: null;
               }
             | null
           > | null;
@@ -3232,16 +3058,14 @@ export type SettingsQueryResult = {
           _type: "jobsPage";
           language: string | null;
           title: string;
-          slug: string | null;
-          parentSlug: null;
+          slug: null;
           translations: Array<
             | {
                 _id: string;
                 _type: "aboutPage";
                 language: string | null;
                 title: string;
-                slug: string | null;
-                parentSlug: null;
+                slug: null;
               }
             | {
                 _id: string;
@@ -3249,7 +3073,6 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
-                parentSlug: null;
               }
             | {
                 _id: string;
@@ -3257,15 +3080,13 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
-                parentSlug: string | null;
               }
             | {
                 _id: string;
                 _type: "jobsPage";
                 language: string | null;
                 title: string;
-                slug: string | null;
-                parentSlug: null;
+                slug: null;
               }
             | {
                 _id: string;
@@ -3273,15 +3094,13 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
-                parentSlug: string | null;
               }
             | {
                 _id: string;
                 _type: "productsPage";
                 language: string | null;
                 title: string;
-                slug: string | null;
-                parentSlug: null;
+                slug: null;
               }
             | null
           > | null;
@@ -3295,15 +3114,13 @@ export type SettingsQueryResult = {
           language: string | null;
           title: string;
           slug: string | null;
-          parentSlug: string | null;
           translations: Array<
             | {
                 _id: string;
                 _type: "aboutPage";
                 language: string | null;
                 title: string;
-                slug: string | null;
-                parentSlug: null;
+                slug: null;
               }
             | {
                 _id: string;
@@ -3311,7 +3128,6 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
-                parentSlug: null;
               }
             | {
                 _id: string;
@@ -3319,15 +3135,13 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
-                parentSlug: string | null;
               }
             | {
                 _id: string;
                 _type: "jobsPage";
                 language: string | null;
                 title: string;
-                slug: string | null;
-                parentSlug: null;
+                slug: null;
               }
             | {
                 _id: string;
@@ -3335,15 +3149,13 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
-                parentSlug: string | null;
               }
             | {
                 _id: string;
                 _type: "productsPage";
                 language: string | null;
                 title: string;
-                slug: string | null;
-                parentSlug: null;
+                slug: null;
               }
             | null
           > | null;
@@ -3356,16 +3168,14 @@ export type SettingsQueryResult = {
           _type: "productsPage";
           language: string | null;
           title: string;
-          slug: string | null;
-          parentSlug: null;
+          slug: null;
           translations: Array<
             | {
                 _id: string;
                 _type: "aboutPage";
                 language: string | null;
                 title: string;
-                slug: string | null;
-                parentSlug: null;
+                slug: null;
               }
             | {
                 _id: string;
@@ -3373,7 +3183,6 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: null;
-                parentSlug: null;
               }
             | {
                 _id: string;
@@ -3381,15 +3190,13 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
-                parentSlug: string | null;
               }
             | {
                 _id: string;
                 _type: "jobsPage";
                 language: string | null;
                 title: string;
-                slug: string | null;
-                parentSlug: null;
+                slug: null;
               }
             | {
                 _id: string;
@@ -3397,15 +3204,13 @@ export type SettingsQueryResult = {
                 language: string | null;
                 title: string;
                 slug: string | null;
-                parentSlug: string | null;
               }
             | {
                 _id: string;
                 _type: "productsPage";
                 language: string | null;
                 title: string;
-                slug: string | null;
-                parentSlug: null;
+                slug: null;
               }
             | null
           > | null;
@@ -3416,7 +3221,7 @@ export type SettingsQueryResult = {
 
 // Source: sanity/lib/query.ts
 // Variable: redirectsQuery
-// Query: *[_type == "redirect" && defined(source)]{    source,    statusCode,    destinationType,    externalUrl,    "page": destination->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current,  "parentSlug": select(    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current  )}  }
+// Query: *[_type == "redirect" && defined(source)]{    source,    statusCode,    destinationType,    externalUrl,    "page": destination->{  _id,  _type,  language,  "title": select(_type == "productDetail" => name, title),  "slug": slug.current}  }
 export type RedirectsQueryResult = Array<{
   source: string;
   statusCode: "301" | "302";
@@ -3428,8 +3233,7 @@ export type RedirectsQueryResult = Array<{
         _type: "aboutPage";
         language: string | null;
         title: string;
-        slug: string | null;
-        parentSlug: null;
+        slug: null;
       }
     | {
         _id: string;
@@ -3437,7 +3241,6 @@ export type RedirectsQueryResult = Array<{
         language: string | null;
         title: string;
         slug: null;
-        parentSlug: null;
       }
     | {
         _id: string;
@@ -3445,15 +3248,13 @@ export type RedirectsQueryResult = Array<{
         language: string | null;
         title: string;
         slug: string | null;
-        parentSlug: string | null;
       }
     | {
         _id: string;
         _type: "jobsPage";
         language: string | null;
         title: string;
-        slug: string | null;
-        parentSlug: null;
+        slug: null;
       }
     | {
         _id: string;
@@ -3461,15 +3262,13 @@ export type RedirectsQueryResult = Array<{
         language: string | null;
         title: string;
         slug: string | null;
-        parentSlug: string | null;
       }
     | {
         _id: string;
         _type: "productsPage";
         language: string | null;
         title: string;
-        slug: string | null;
-        parentSlug: null;
+        slug: null;
       }
     | null;
 }>;
@@ -3478,11 +3277,15 @@ export type RedirectsQueryResult = Array<{
 import "@sanity/client";
 declare module "@sanity/client" {
   interface SanityQueries {
-    '\n  *[_type == "home" && language == $language][0]{\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current,\n  "parentSlug": select(\n    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,\n    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current\n  )\n,\n  seo,\n  \n  sections[]{\n    ...,\n    _type == "hero" => {\n      actions[]{\n  _key,\n  linkType,\n  label,\n  url,\n  openInNewTab,\n  "page": page->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current,\n  "parentSlug": select(\n    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,\n    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current\n  )\n}\n}\n    },\n    _type == "callToAction" => {\n      action{\n  _key,\n  linkType,\n  label,\n  url,\n  openInNewTab,\n  "page": page->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current,\n  "parentSlug": select(\n    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,\n    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current\n  )\n}\n}\n    },\n    _type == "textWithImage" => {\n      body[]{\n  ...,\n  children[]{\n    ...,\n    _type == "productName" => {"name": product->name}\n  }\n}\n    },\n    _type == "productCards" => {\n      "cards": select(\n        count(cards) > 0 => cards[]{\n          _key,\n          "description": coalesce(description, product->summary),\n          "product": product->{\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current,\n  "parentSlug": select(\n    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,\n    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current\n  )\n,\n  logo\n}\n        },\n        *[_type == "productDetail" && language == $language] | order(name asc){\n          "_key": _id,\n          "description": summary,\n          "product": {\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current,\n  "parentSlug": select(\n    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,\n    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current\n  )\n,\n  logo\n}\n        }\n      )\n    },\n    _type == "jobList" => {\n      "jobs": *[_type == "jobDetail" && language == $language] | order(title asc){\n        \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current,\n  "parentSlug": select(\n    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,\n    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current\n  )\n,\n        department,\n        location,\n        employmentType,\n        summary\n      }\n    }\n  }\n,\n  \n  "translations": *[_type == "translation.metadata" && references(^._id)][0]\n    .translations[].value->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current,\n  "parentSlug": select(\n    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,\n    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current\n  )\n}\n\n}\n': HomePageQueryResult;
-    '\n  *[\n    _type in ["aboutPage", "productsPage", "jobsPage"] &&\n    language == $language &&\n    slug.current == $slug\n  ][0]{\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current,\n  "parentSlug": select(\n    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,\n    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current\n  )\n,\n  seo,\n  \n  sections[]{\n    ...,\n    _type == "hero" => {\n      actions[]{\n  _key,\n  linkType,\n  label,\n  url,\n  openInNewTab,\n  "page": page->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current,\n  "parentSlug": select(\n    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,\n    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current\n  )\n}\n}\n    },\n    _type == "callToAction" => {\n      action{\n  _key,\n  linkType,\n  label,\n  url,\n  openInNewTab,\n  "page": page->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current,\n  "parentSlug": select(\n    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,\n    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current\n  )\n}\n}\n    },\n    _type == "textWithImage" => {\n      body[]{\n  ...,\n  children[]{\n    ...,\n    _type == "productName" => {"name": product->name}\n  }\n}\n    },\n    _type == "productCards" => {\n      "cards": select(\n        count(cards) > 0 => cards[]{\n          _key,\n          "description": coalesce(description, product->summary),\n          "product": product->{\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current,\n  "parentSlug": select(\n    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,\n    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current\n  )\n,\n  logo\n}\n        },\n        *[_type == "productDetail" && language == $language] | order(name asc){\n          "_key": _id,\n          "description": summary,\n          "product": {\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current,\n  "parentSlug": select(\n    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,\n    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current\n  )\n,\n  logo\n}\n        }\n      )\n    },\n    _type == "jobList" => {\n      "jobs": *[_type == "jobDetail" && language == $language] | order(title asc){\n        \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current,\n  "parentSlug": select(\n    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,\n    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current\n  )\n,\n        department,\n        location,\n        employmentType,\n        summary\n      }\n    }\n  }\n,\n  \n  "translations": *[_type == "translation.metadata" && references(^._id)][0]\n    .translations[].value->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current,\n  "parentSlug": select(\n    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,\n    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current\n  )\n}\n\n}\n': TopLevelPageQueryResult;
-    '\n  *[\n    language == $language &&\n    slug.current == $slug &&\n    (\n      (_type == "productDetail" && *[_type == "productsPage" && language == $language][0].slug.current == $parent) ||\n      (_type == "jobDetail" && *[_type == "jobsPage" && language == $language][0].slug.current == $parent)\n    )\n  ][0]{\n    \n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current,\n  "parentSlug": select(\n    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,\n    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current\n  )\n,\n  seo,\n  \n  sections[]{\n    ...,\n    _type == "hero" => {\n      actions[]{\n  _key,\n  linkType,\n  label,\n  url,\n  openInNewTab,\n  "page": page->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current,\n  "parentSlug": select(\n    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,\n    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current\n  )\n}\n}\n    },\n    _type == "callToAction" => {\n      action{\n  _key,\n  linkType,\n  label,\n  url,\n  openInNewTab,\n  "page": page->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current,\n  "parentSlug": select(\n    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,\n    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current\n  )\n}\n}\n    },\n    _type == "textWithImage" => {\n      body[]{\n  ...,\n  children[]{\n    ...,\n    _type == "productName" => {"name": product->name}\n  }\n}\n    },\n    _type == "productCards" => {\n      "cards": select(\n        count(cards) > 0 => cards[]{\n          _key,\n          "description": coalesce(description, product->summary),\n          "product": product->{\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current,\n  "parentSlug": select(\n    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,\n    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current\n  )\n,\n  logo\n}\n        },\n        *[_type == "productDetail" && language == $language] | order(name asc){\n          "_key": _id,\n          "description": summary,\n          "product": {\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current,\n  "parentSlug": select(\n    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,\n    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current\n  )\n,\n  logo\n}\n        }\n      )\n    },\n    _type == "jobList" => {\n      "jobs": *[_type == "jobDetail" && language == $language] | order(title asc){\n        \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current,\n  "parentSlug": select(\n    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,\n    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current\n  )\n,\n        department,\n        location,\n        employmentType,\n        summary\n      }\n    }\n  }\n,\n  \n  "translations": *[_type == "translation.metadata" && references(^._id)][0]\n    .translations[].value->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current,\n  "parentSlug": select(\n    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,\n    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current\n  )\n}\n\n,\n    _type == "productDetail" => {summary, logo},\n    _type == "jobDetail" => {\n      department,\n      location,\n      employmentType,\n      summary,\n      applyUrl,\n      description[]{\n  ...,\n  children[]{\n    ...,\n    _type == "productName" => {"name": product->name}\n  }\n}\n    }\n  }\n': DetailPageQueryResult;
-    '\n  *[_type == "productDetail" && language == $language && defined(tokenKey) && defined(name)]{\n    tokenKey,\n    name\n  }\n': ProductTokensQueryResult;
-    '\n  *[_type == "siteSettings" && _id == "siteSettings"][0]{\n    organisationName,\n    "about": about[language == $language][0].value,\n    "primaryColor": primaryColor.value,\n    logo,\n    defaultSeoImage,\n    headerNavigation[]{\n  _key,\n  "page": @->{\n    \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current,\n  "parentSlug": select(\n    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,\n    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current\n  )\n,\n    \n  "translations": *[_type == "translation.metadata" && references(^._id)][0]\n    .translations[].value->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current,\n  "parentSlug": select(\n    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,\n    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current\n  )\n}\n\n  }\n},\n    footerNavigation[]{\n  _key,\n  "page": @->{\n    \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current,\n  "parentSlug": select(\n    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,\n    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current\n  )\n,\n    \n  "translations": *[_type == "translation.metadata" && references(^._id)][0]\n    .translations[].value->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current,\n  "parentSlug": select(\n    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,\n    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current\n  )\n}\n\n  }\n}\n  }\n': SettingsQueryResult;
-    '\n  *[_type == "redirect" && defined(source)]{\n    source,\n    statusCode,\n    destinationType,\n    externalUrl,\n    "page": destination->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current,\n  "parentSlug": select(\n    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,\n    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current\n  )\n}\n  }\n': RedirectsQueryResult;
+    '\n  *[_type == "home" && language == $language][0]{\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  seo,\n  \n  sections[]{\n    ...,\n    _type == "hero" => {\n      actions[]{\n  _key,\n  linkType,\n  label,\n  url,\n  openInNewTab,\n  "page": page->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n}\n    },\n    _type == "callToAction" => {\n      action{\n  _key,\n  linkType,\n  label,\n  url,\n  openInNewTab,\n  "page": page->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n}\n    },\n    _type == "textWithImage" => {\n      body[]{\n  ...,\n  children[]{\n    ...,\n    _type == "productName" => {"name": product->name}\n  }\n}\n    },\n    _type == "productCards" => {\n      "cards": select(\n        count(cards) > 0 => cards[]{\n          _key,\n          "description": coalesce(description, product->summary),\n          "product": product->{\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  logo\n}\n        },\n        *[_type == "productDetail" && language == $language] | order(name asc){\n          "_key": _id,\n          "description": summary,\n          "product": {\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  logo\n}\n        }\n      )\n    },\n    _type == "jobList" => {\n      "jobs": *[_type == "jobDetail" && language == $language] | order(title asc){\n        \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n        department,\n        location,\n        employmentType,\n        summary\n      }\n    }\n  }\n,\n  \n  "translations": *[_type == "translation.metadata" && references(^._id)][0]\n    .translations[].value->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n\n}\n': HomePageQueryResult;
+    '\n  *[_type == "aboutPage" && language == $language][0]{\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  seo,\n  \n  sections[]{\n    ...,\n    _type == "hero" => {\n      actions[]{\n  _key,\n  linkType,\n  label,\n  url,\n  openInNewTab,\n  "page": page->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n}\n    },\n    _type == "callToAction" => {\n      action{\n  _key,\n  linkType,\n  label,\n  url,\n  openInNewTab,\n  "page": page->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n}\n    },\n    _type == "textWithImage" => {\n      body[]{\n  ...,\n  children[]{\n    ...,\n    _type == "productName" => {"name": product->name}\n  }\n}\n    },\n    _type == "productCards" => {\n      "cards": select(\n        count(cards) > 0 => cards[]{\n          _key,\n          "description": coalesce(description, product->summary),\n          "product": product->{\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  logo\n}\n        },\n        *[_type == "productDetail" && language == $language] | order(name asc){\n          "_key": _id,\n          "description": summary,\n          "product": {\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  logo\n}\n        }\n      )\n    },\n    _type == "jobList" => {\n      "jobs": *[_type == "jobDetail" && language == $language] | order(title asc){\n        \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n        department,\n        location,\n        employmentType,\n        summary\n      }\n    }\n  }\n,\n  \n  "translations": *[_type == "translation.metadata" && references(^._id)][0]\n    .translations[].value->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n\n}\n': AboutPageQueryResult;
+    '\n  *[_type == "productsPage" && language == $language][0]{\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  seo,\n  \n  sections[]{\n    ...,\n    _type == "hero" => {\n      actions[]{\n  _key,\n  linkType,\n  label,\n  url,\n  openInNewTab,\n  "page": page->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n}\n    },\n    _type == "callToAction" => {\n      action{\n  _key,\n  linkType,\n  label,\n  url,\n  openInNewTab,\n  "page": page->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n}\n    },\n    _type == "textWithImage" => {\n      body[]{\n  ...,\n  children[]{\n    ...,\n    _type == "productName" => {"name": product->name}\n  }\n}\n    },\n    _type == "productCards" => {\n      "cards": select(\n        count(cards) > 0 => cards[]{\n          _key,\n          "description": coalesce(description, product->summary),\n          "product": product->{\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  logo\n}\n        },\n        *[_type == "productDetail" && language == $language] | order(name asc){\n          "_key": _id,\n          "description": summary,\n          "product": {\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  logo\n}\n        }\n      )\n    },\n    _type == "jobList" => {\n      "jobs": *[_type == "jobDetail" && language == $language] | order(title asc){\n        \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n        department,\n        location,\n        employmentType,\n        summary\n      }\n    }\n  }\n,\n  \n  "translations": *[_type == "translation.metadata" && references(^._id)][0]\n    .translations[].value->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n\n}\n': ProductsPageQueryResult;
+    '\n  *[_type == "jobsPage" && language == $language][0]{\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  seo,\n  \n  sections[]{\n    ...,\n    _type == "hero" => {\n      actions[]{\n  _key,\n  linkType,\n  label,\n  url,\n  openInNewTab,\n  "page": page->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n}\n    },\n    _type == "callToAction" => {\n      action{\n  _key,\n  linkType,\n  label,\n  url,\n  openInNewTab,\n  "page": page->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n}\n    },\n    _type == "textWithImage" => {\n      body[]{\n  ...,\n  children[]{\n    ...,\n    _type == "productName" => {"name": product->name}\n  }\n}\n    },\n    _type == "productCards" => {\n      "cards": select(\n        count(cards) > 0 => cards[]{\n          _key,\n          "description": coalesce(description, product->summary),\n          "product": product->{\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  logo\n}\n        },\n        *[_type == "productDetail" && language == $language] | order(name asc){\n          "_key": _id,\n          "description": summary,\n          "product": {\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  logo\n}\n        }\n      )\n    },\n    _type == "jobList" => {\n      "jobs": *[_type == "jobDetail" && language == $language] | order(title asc){\n        \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n        department,\n        location,\n        employmentType,\n        summary\n      }\n    }\n  }\n,\n  \n  "translations": *[_type == "translation.metadata" && references(^._id)][0]\n    .translations[].value->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n\n}\n': JobsPageQueryResult;
+    '\n  *[_type == "productDetail" && language == $language && slug.current == $slug][0]{\n    \n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  seo,\n  \n  sections[]{\n    ...,\n    _type == "hero" => {\n      actions[]{\n  _key,\n  linkType,\n  label,\n  url,\n  openInNewTab,\n  "page": page->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n}\n    },\n    _type == "callToAction" => {\n      action{\n  _key,\n  linkType,\n  label,\n  url,\n  openInNewTab,\n  "page": page->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n}\n    },\n    _type == "textWithImage" => {\n      body[]{\n  ...,\n  children[]{\n    ...,\n    _type == "productName" => {"name": product->name}\n  }\n}\n    },\n    _type == "productCards" => {\n      "cards": select(\n        count(cards) > 0 => cards[]{\n          _key,\n          "description": coalesce(description, product->summary),\n          "product": product->{\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  logo\n}\n        },\n        *[_type == "productDetail" && language == $language] | order(name asc){\n          "_key": _id,\n          "description": summary,\n          "product": {\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  logo\n}\n        }\n      )\n    },\n    _type == "jobList" => {\n      "jobs": *[_type == "jobDetail" && language == $language] | order(title asc){\n        \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n        department,\n        location,\n        employmentType,\n        summary\n      }\n    }\n  }\n,\n  \n  "translations": *[_type == "translation.metadata" && references(^._id)][0]\n    .translations[].value->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n\n,\n    summary,\n    logo\n  }\n': ProductDetailQueryResult;
+    '\n  *[_type == "jobDetail" && language == $language && slug.current == $slug][0]{\n    \n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  seo,\n  \n  sections[]{\n    ...,\n    _type == "hero" => {\n      actions[]{\n  _key,\n  linkType,\n  label,\n  url,\n  openInNewTab,\n  "page": page->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n}\n    },\n    _type == "callToAction" => {\n      action{\n  _key,\n  linkType,\n  label,\n  url,\n  openInNewTab,\n  "page": page->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n}\n    },\n    _type == "textWithImage" => {\n      body[]{\n  ...,\n  children[]{\n    ...,\n    _type == "productName" => {"name": product->name}\n  }\n}\n    },\n    _type == "productCards" => {\n      "cards": select(\n        count(cards) > 0 => cards[]{\n          _key,\n          "description": coalesce(description, product->summary),\n          "product": product->{\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  logo\n}\n        },\n        *[_type == "productDetail" && language == $language] | order(name asc){\n          "_key": _id,\n          "description": summary,\n          "product": {\n  \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n  logo\n}\n        }\n      )\n    },\n    _type == "jobList" => {\n      "jobs": *[_type == "jobDetail" && language == $language] | order(title asc){\n        \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n        department,\n        location,\n        employmentType,\n        summary\n      }\n    }\n  }\n,\n  \n  "translations": *[_type == "translation.metadata" && references(^._id)][0]\n    .translations[].value->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n\n,\n    department,\n    location,\n    employmentType,\n    summary,\n    applyUrl,\n    description[]{\n  ...,\n  children[]{\n    ...,\n    _type == "productName" => {"name": product->name}\n  }\n}\n  }\n': JobDetailQueryResult;
+    '\n  *[_type == "productDetail" && language == $language && defined(slug.current)].slug.current\n': ProductSlugsQueryResult;
+    '\n  *[_type == "jobDetail" && language == $language && defined(slug.current)].slug.current\n': JobSlugsQueryResult;
+    '\n  *[_type == "siteSettings" && _id == "siteSettings"][0]{\n    organisationName,\n    "about": about[language == $language][0].value,\n    "primaryColor": primaryColor.value,\n    logo,\n    defaultSeoImage,\n    headerNavigation[]{\n  _key,\n  "page": @->{\n    \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n    \n  "translations": *[_type == "translation.metadata" && references(^._id)][0]\n    .translations[].value->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n\n  }\n},\n    footerNavigation[]{\n  _key,\n  "page": @->{\n    \n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n,\n    \n  "translations": *[_type == "translation.metadata" && references(^._id)][0]\n    .translations[].value->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n\n  }\n}\n  }\n': SettingsQueryResult;
+    '\n  *[_type == "redirect" && defined(source)]{\n    source,\n    statusCode,\n    destinationType,\n    externalUrl,\n    "page": destination->{\n  _id,\n  _type,\n  language,\n  "title": select(_type == "productDetail" => name, title),\n  "slug": slug.current\n}\n  }\n': RedirectsQueryResult;
   }
 }

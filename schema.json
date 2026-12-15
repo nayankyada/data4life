@@ -2277,14 +2277,6 @@
         },
         "optional": false
       },
-      "slug": {
-        "type": "objectAttribute",
-        "value": {
-          "type": "inline",
-          "name": "slug"
-        },
-        "optional": true
-      },
       "sections": {
         "type": "objectAttribute",
         "value": {
@@ -2352,14 +2344,6 @@
         },
         "optional": false
       },
-      "slug": {
-        "type": "objectAttribute",
-        "value": {
-          "type": "inline",
-          "name": "slug"
-        },
-        "optional": true
-      },
       "sections": {
         "type": "objectAttribute",
         "value": {
@@ -2426,14 +2410,6 @@
           "type": "string"
         },
         "optional": false
-      },
-      "slug": {
-        "type": "objectAttribute",
-        "value": {
-          "type": "inline",
-          "name": "slug"
-        },
-        "optional": true
       },
       "sections": {
         "type": "objectAttribute",
@@ -2563,13 +2539,6 @@
         "optional": true
       },
       "name": {
-        "type": "objectAttribute",
-        "value": {
-          "type": "string"
-        },
-        "optional": false
-      },
-      "tokenKey": {
         "type": "objectAttribute",
         "value": {
           "type": "string"

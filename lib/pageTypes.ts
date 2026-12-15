@@ -3,8 +3,9 @@
  * All of them are translated with @sanity/document-internationalization (one document per
  * language, linked by translation.metadata).
  *
- * Fixed pages exist once per language (enforced by validation). Detail pages are created freely
- * and live under their listing page's slug, e.g. /en/{productsPage slug}/{productDetail slug}.
+ * Fixed pages exist once per language (enforced by validation) at a URL fixed in code
+ * (lib/paths.ts). Detail pages are created freely and add their own slug from Sanity,
+ * e.g. /en/solutions/{productDetail slug}.
  */
 export const fixedPageTypes = ["home", "aboutPage", "productsPage", "jobsPage"] as const;
 export const detailPageTypes = ["productDetail", "jobDetail"] as const;
@@ -14,10 +15,7 @@ export type FixedPageType = (typeof fixedPageTypes)[number];
 export type DetailPageType = (typeof detailPageTypes)[number];
 export type PageType = FixedPageType | DetailPageType;
 
-/** Fixed pages whose slug is the first URL segment: unique among each other per language. */
-export const topLevelPageTypes = ["aboutPage", "productsPage", "jobsPage"] as const;
-
-/** The listing page whose slug comes before a detail page's slug. */
+/** The listing page whose URL segment comes before a detail page's slug. */
 export const detailParentType = {
   productDetail: "productsPage",
   jobDetail: "jobsPage",
