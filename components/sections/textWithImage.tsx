@@ -11,7 +11,7 @@ export function TextWithImage({section}: {section: SectionOf<"textWithImage">}) 
     <section className="grid items-center gap-8 md:grid-cols-2">
       <div className={cn("flex flex-col gap-4", imageFirst && "md:order-2")}>
         {section.heading ? <h2 className="text-2xl font-semibold">{section.heading}</h2> : null}
-        <RichText content={section.body} />
+        <RichText content={section.body} className="flex flex-col gap-3" />
       </div>
       {section.image?.asset ? (
         <SanityImage

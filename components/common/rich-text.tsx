@@ -49,7 +49,7 @@ const RichText: React.FC<Props> = ({content, className}) => {
               />
             )}
             {value.alt && (
-              <figcaption className="border-safety-yellow text-ink-black border-l-2 pl-2 text-sm">
+              <figcaption className="border-brand text-foreground border-l-2 pl-2 text-sm">
                 {value.alt}
               </figcaption>
             )}
