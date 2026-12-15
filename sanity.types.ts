@@ -35,6 +35,119 @@ export type MaxScores = {
   violence?: number;
 };
 
+export type Source = {
+  title: string;
+  url?: string;
+};
+
+export type JobList = {
+  _type: "jobList";
+  heading?: string;
+  intro?: string;
+  emptyText?: string;
+};
+
+export type CallToAction = {
+  _type: "callToAction";
+  heading: string;
+  text?: string;
+  action: Link;
+};
+
+export type ProductReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "product";
+};
+
+export type ProductCards = {
+  _type: "productCards";
+  heading?: string;
+  intro?: string;
+  cards: Array<{
+    product: ProductReference;
+    description?: string;
+    _type: "productCard";
+    _key: string;
+  }>;
+};
+
+export type Stats = {
+  _type: "stats";
+  heading?: string;
+  intro?: string;
+  items: Array<{
+    value: string;
+    label: string;
+    source: Source;
+    _type: "stat";
+    _key: string;
+  }>;
+};
+
+export type SanityImageAssetReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+};
+
+export type TextWithImage = {
+  _type: "textWithImage";
+  heading?: string;
+  body: BlockContent;
+  image: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt: string;
+    _type: "image";
+  };
+  imagePlacement?: "end" | "start";
+};
+
+export type Hero = {
+  _type: "hero";
+  heading: string;
+  text?: string;
+  image?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt: string;
+    _type: "image";
+  };
+  actions?: Array<
+    {
+      _key: string;
+    } & Link
+  >;
+};
+
+export type PageBuilder = Array<
+  | ({
+      _key: string;
+    } & Hero)
+  | ({
+      _key: string;
+    } & TextWithImage)
+  | ({
+      _key: string;
+    } & Stats)
+  | ({
+      _key: string;
+    } & ProductCards)
+  | ({
+      _key: string;
+    } & CallToAction)
+  | ({
+      _key: string;
+    } & JobList)
+>;
+
 export type Video = {
   _type: "video";
   muxVideo?: MuxVideo;
@@ -51,13 +164,6 @@ export type MuxVideoAssetReference = {
 export type MuxVideo = {
   _type: "mux.video";
   asset?: MuxVideoAssetReference;
-};
-
-export type SanityImageAssetReference = {
-  _ref: string;
-  _type: "reference";
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
 };
 
 export type BlockContent = Array<
@@ -89,10 +195,91 @@ export type BlockContent = Array<
       media?: unknown;
       hotspot?: SanityImageHotspot;
       crop?: SanityImageCrop;
+      alt: string;
       _type: "image";
       _key: string;
     }
 >;
+
+export type PageReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "page";
+};
+
+export type Link = {
+  _type: "link";
+  linkType: "internal" | "external";
+  page?: PageReference;
+  url?: string;
+  label?: string;
+  openInNewTab?: boolean;
+};
+
+export type Seo = {
+  _type: "seo";
+  seoTitle?: string;
+  seoDescription: string;
+  seoImage?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  };
+};
+
+export type Redirect = {
+  _id: string;
+  _type: "redirect";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  source: string;
+  destinationType: "internal" | "external";
+  destination?: PageReference;
+  externalUrl?: string;
+  statusCode: "301" | "302";
+  autoCreated?: boolean;
+  note?: string;
+};
+
+export type SiteSettings = {
+  _id: string;
+  _type: "siteSettings";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  organisationName: string;
+  about?: InternationalizedArrayText;
+  primaryColor: SimplerColor;
+  logo: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt: string;
+    _type: "image";
+  };
+  defaultSeoImage?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  };
+  headerNavigation?: Array<
+    {
+      _key: string;
+    } & PageReference
+  >;
+  footerNavigation?: Array<
+    {
+      _key: string;
+    } & PageReference
+  >;
+};
 
 export type SanityImageCrop = {
   _type: "sanity.imageCrop";
@@ -110,33 +297,105 @@ export type SanityImageHotspot = {
   width: number;
 };
 
-export type Link = {
-  _type: "link";
-  label: string;
-  link: string;
-  openInNewTab?: boolean;
+export type SimplerColor = {
+  _type: "simplerColor";
+  label?: string;
+  value?: string;
 };
 
-export type Seo = {
-  _type: "seo";
-  seoTitle: string;
-  seoDescription: string;
-  seoImage: {
+export type InternationalizedArrayText = Array<
+  {
+    _key: string;
+  } & InternationalizedArrayTextValue
+>;
+
+export type TranslationMetadata = {
+  _id: string;
+  _type: "translation.metadata";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  translations?: InternationalizedArrayReference;
+  schemaTypes?: Array<string>;
+};
+
+export type InternationalizedArrayReference = Array<
+  {
+    _key: string;
+  } & InternationalizedArrayReferenceValue
+>;
+
+export type JobReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "job";
+};
+
+export type InternationalizedArrayReferenceValue = {
+  _type: "internationalizedArrayReferenceValue";
+  value?: PageReference | JobReference;
+  language: string;
+};
+
+export type Job = {
+  _id: string;
+  _type: "job";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  language?: string;
+  title: string;
+  department?: string;
+  location: string;
+  employmentType?: "fullTime" | "partTime" | "workingStudent" | "internship";
+  summary?: string;
+  applyUrl?: string;
+};
+
+export type Page = {
+  _id: string;
+  _type: "page";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  language?: string;
+  pageType: "standard" | "home" | "product";
+  product?: ProductReference;
+  title?: string;
+  slug?: Slug;
+  sections?: PageBuilder;
+  seo?: Seo;
+};
+
+export type Slug = {
+  _type: "slug";
+  current: string;
+  source?: string;
+};
+
+export type Product = {
+  _id: string;
+  _type: "product";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  name: string;
+  slug: Slug;
+  logo?: {
     asset?: SanityImageAssetReference;
     media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
+    alt: string;
     _type: "image";
   };
 };
 
-export type Home = {
-  _id: string;
-  _type: "home";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  seo: Seo;
+export type InternationalizedArrayTextValue = {
+  _type: "internationalizedArrayTextValue";
+  value?: string;
+  language: string;
 };
 
 export type HighlightColor = {
@@ -147,12 +406,6 @@ export type HighlightColor = {
 
 export type TextColor = {
   _type: "textColor";
-  label?: string;
-  value?: string;
-};
-
-export type SimplerColor = {
-  _type: "simplerColor";
   label?: string;
   value?: string;
 };
@@ -318,12 +571,6 @@ export type MediaTag = {
   name?: Slug;
 };
 
-export type Slug = {
-  _type: "slug";
-  current: string;
-  source?: string;
-};
-
 export type SanityImagePaletteSwatch = {
   _type: "sanity.imagePaletteSwatch";
   background?: string;
@@ -425,19 +672,40 @@ export type AllSanitySchemaTypes =
   | Summarize
   | Moderate
   | MaxScores
+  | Source
+  | JobList
+  | CallToAction
+  | ProductReference
+  | ProductCards
+  | Stats
+  | SanityImageAssetReference
+  | TextWithImage
+  | Hero
+  | PageBuilder
   | Video
   | MuxVideoAssetReference
   | MuxVideo
-  | SanityImageAssetReference
   | BlockContent
-  | SanityImageCrop
-  | SanityImageHotspot
+  | PageReference
   | Link
   | Seo
-  | Home
+  | Redirect
+  | SiteSettings
+  | SanityImageCrop
+  | SanityImageHotspot
+  | SimplerColor
+  | InternationalizedArrayText
+  | TranslationMetadata
+  | InternationalizedArrayReference
+  | JobReference
+  | InternationalizedArrayReferenceValue
+  | Job
+  | Page
+  | Slug
+  | Product
+  | InternationalizedArrayTextValue
   | HighlightColor
   | TextColor
-  | SimplerColor
   | MuxVideoAsset
   | MuxRobotsOutputs
   | MuxAssetData
@@ -450,7 +718,6 @@ export type AllSanitySchemaTypes =
   | MuxPlaybackId
   | MuxTrack
   | MediaTag
-  | Slug
   | SanityImagePaletteSwatch
   | SanityImagePalette
   | SanityImageDimensions
@@ -465,23 +732,10 @@ export type AllSanitySchemaTypes =
 // Query: {  ...,  muxVideo {    ...,    asset->{      playbackId    }  }}
 export type VideoProjectionResult = never;
 
-// Source: sanity/lib/query.ts
-// Variable: homePageQuery
-// Query: *[_id == "home" && _type == "home"][0] {  ...,}
-export type HomePageQueryResult = {
-  _id: "home";
-  _type: "home";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  seo: Seo;
-} | null;
-
 // Query TypeMap
 import "@sanity/client";
 declare module "@sanity/client" {
   interface SanityQueries {
     "{\n  ...,\n  muxVideo {\n    ...,\n    asset->{\n      playbackId\n    }\n  }\n}": VideoProjectionResult;
-    '*[_id == "home" && _type == "home"][0] {\n  ...,\n}': HomePageQueryResult;
   }
 }

@@ -9,6 +9,3 @@ export const videoProjection = groq`{
     }
   }
 }`;
-export const homePageQuery = groq`*[_id == "home" && _type == "home"][0] {
-  ...,
-}`;

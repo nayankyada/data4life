@@ -16,7 +16,8 @@ import {simplerColorInput} from "sanity-plugin-simpler-color-input";
 import {media} from "sanity-plugin-media";
 import {muxInput} from "sanity-plugin-mux-input";
 import {documentInternationalization} from "@sanity/document-internationalization";
-import {supportedLanguages} from "./i18n/languages";
+import {internationalizedArray} from "sanity-plugin-internationalized-array";
+import {defaultLocale, supportedLanguages} from "./i18n/languages";
 import {
   studioBasePath,
   studioTitle,
@@ -43,7 +44,14 @@ export default defineConfig({
   // Add and edit the content schema in the './sanity/schemaTypes' folder
   schema: {
     types: schemaTypes,
-    templates: (templates) => templates.filter(({schemaType}) => !singletonTypes.has(schemaType)),
+    // Hide singleton templates, and the language-less default template of translated types
+    // (the translation plugin adds per-language ones, e.g. "page-en", "page-de").
+    templates: (templates) =>
+      templates.filter(
+        ({id, schemaType}) =>
+          !singletonTypes.has(schemaType) &&
+          !(enabledTranslatableTypes.includes(schemaType) && id === schemaType),
+      ),
   },
   document: {
     actions: (input, context) =>
@@ -66,12 +74,20 @@ export default defineConfig({
     }),
     simplerColorInput({
       defaultColorFormat: "rgba",
-      defaultColorList: [{label: "Red", value: "#FF0000"}],
+      // Placeholder brand colour (dummy), replace with the real palette
+      defaultColorList: [{label: "Data4Life blue (placeholder)", value: "#1F4E8C"}],
       enableSearch: true,
       showColorValue: true,
     }),
-    // Switches on once a translatable type exists in the schema (the plugin rejects
-    // unknown types and an empty list); `page` and `job` are added in step 2.
+    // Field-level translations inside shared documents (e.g. the "About" line in Site Settings)
+    internationalizedArray({
+      languages: supportedLanguages.map(({id, title}) => ({id, title})),
+      defaultLanguages: [defaultLocale],
+      fieldTypes: ["text"],
+      buttonAddAll: true,
+    }),
+    // Document-level translations: one document per language for `translatableTypes`.
+    // Guarded because the plugin rejects unknown types and an empty list.
     ...(enabledTranslatableTypes.length > 0
       ? [
           documentInternationalization({

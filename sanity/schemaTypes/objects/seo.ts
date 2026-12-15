@@ -1,5 +1,9 @@
 import {defineField, defineType} from "sanity";
 
+/**
+ * Optional on purpose: anything left empty falls back on the frontend
+ * (title → page title or product name, image → default image in Site Settings).
+ */
 export default defineType({
   name: "seo",
   title: "SEO",
@@ -7,30 +11,26 @@ export default defineType({
   fields: [
     defineField({
       name: "seoTitle",
-      title: "SEO Title",
+      title: "SEO title",
       type: "string",
-      validation: (rule) => [
-        rule.warning("A page title is required"),
-        rule.max(60).warning("No more than 60 characters"),
-        rule.required(),
-      ],
+      description: "Leave empty to use the page title (or the product name on product pages).",
+      validation: (rule) => rule.max(60).warning("No more than 60 characters"),
     }),
     defineField({
       name: "seoDescription",
-      title: "SEO Description",
+      title: "SEO description",
       type: "text",
       rows: 2,
       validation: (rule) => [
-        rule.warning("A description is required"),
+        rule.required().warning("A description helps search results"),
         rule.max(160).warning("No more than 160 characters"),
-        rule.required(),
       ],
     }),
     defineField({
       name: "seoImage",
-      title: "SEO Image",
+      title: "SEO image",
       type: "image",
-      validation: (rule) => [rule.warning("An image is required"), rule.required()],
+      description: "Leave empty to use the default image from Site Settings.",
     }),
   ],
 });

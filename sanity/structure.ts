@@ -1,58 +1,61 @@
-import {File, LucideIcon} from "lucide-react";
+import {Briefcase, CornerDownRight, FileText, Languages, Package, Settings} from "lucide-react";
+import type {ComponentType} from "react";
 import type {StructureBuilder, StructureResolver} from "sanity/structure";
-import {multiTypes, SchemaType, singletonType, SingletonType, MultiType} from "./schemaTypes";
-import {documents} from "./schemaTypes/documents";
-import {getTitleCase} from "@/lib/utils";
+import {supportedLanguages} from "@/i18n/languages";
 
-type Base<T = SchemaType> = {
-  id?: string;
-  type: T;
-  preview?: boolean;
-  title?: string;
-  icon?: LucideIcon;
-};
+type Icon = ComponentType;
 
-type CreateSingleTon = {
-  S: StructureBuilder;
-} & Base<SingletonType>;
+/** Fixed-ID document (e.g. Site Settings). */
+const singleton = (S: StructureBuilder, type: string, title: string, icon: Icon) =>
+  S.listItem()
+    .id(type)
+    .title(title)
+    .icon(icon)
+    .child(S.document().schemaType(type).documentId(type).title(title));
 
-const getSchemaIcon = (type: string): LucideIcon | undefined =>
-  documents.find((doc) => doc.name === type)?.icon as LucideIcon | undefined;
-
-const getSchemaTitle = (type: string): string | undefined =>
-  documents.find((doc) => doc.name === type)?.title;
-
-const createSingleTon = ({S, type, title, icon}: CreateSingleTon) => {
-  const schemaTitle = getSchemaTitle(type);
-  const schemaIcon = getSchemaIcon(type);
-  const newTitle = title ?? schemaTitle ?? getTitleCase(type);
-
-  return S.listItem()
-    .title(newTitle)
-    .icon(icon ?? schemaIcon ?? File)
-    .child(S.document().schemaType(type).documentId(type));
-};
-
-type CreateMultiType = {
-  S: StructureBuilder;
-} & Base<MultiType>;
-
-const createMultiType = ({S, type, id, title, icon}: CreateMultiType) => {
-  const schemaTitle = getSchemaTitle(type);
-  const schemaIcon = getSchemaIcon(type);
-  const newTitle = title ?? schemaTitle ?? getTitleCase(type);
-
-  return S.documentTypeListItem(type)
-    .id(id ?? type)
-    .title(newTitle)
-    .icon(icon ?? schemaIcon ?? File);
-};
+/**
+ * Translated type: one list per language (new documents created there get that language),
+ * plus "All languages".
+ */
+const translatedType = (S: StructureBuilder, type: string, title: string, icon: Icon) =>
+  S.listItem()
+    .id(type)
+    .title(title)
+    .icon(icon)
+    .child(
+      S.list()
+        .id(`${type}-languages`)
+        .title(title)
+        .items([
+          ...supportedLanguages.map((language) =>
+            S.listItem()
+              .id(`${type}-${language.id}`)
+              .title(`${title} (${language.title})`)
+              .icon(Languages)
+              .child(
+                S.documentList()
+                  .id(`${type}-${language.id}-list`)
+                  .title(`${title} (${language.title})`)
+                  .schemaType(type)
+                  .filter("_type == $type && language == $language")
+                  .params({type, language: language.id})
+                  .initialValueTemplates([S.initialValueTemplateItem(`${type}-${language.id}`)]),
+              ),
+          ),
+          S.divider(),
+          S.documentTypeListItem(type).id(`${type}-all`).title("All languages").icon(icon),
+        ]),
+    );
 
 export const structure: StructureResolver = (S) =>
   S.list()
-    .title("Content Management")
+    .title("Content")
     .items([
-      ...singletonType.map((type) => createSingleTon({S, type})),
+      singleton(S, "siteSettings", "Site Settings", Settings),
       S.divider(),
-      ...multiTypes.map((type) => createMultiType({S, type})),
+      translatedType(S, "page", "Pages", FileText),
+      S.documentTypeListItem("product").title("Products").icon(Package),
+      translatedType(S, "job", "Jobs", Briefcase),
+      S.divider(),
+      S.documentTypeListItem("redirect").title("Redirects").icon(CornerDownRight),
     ]);

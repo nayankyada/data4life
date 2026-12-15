@@ -68,6 +68,14 @@ const blockContent = defineType({
         storeOriginalFilename: true,
         hotspot: true,
       },
+      fields: [
+        defineField({
+          name: "alt",
+          title: "Alternative text",
+          type: "string",
+          validation: (rule) => rule.required().warning("Alt text helps accessibility and SEO"),
+        }),
+      ],
       validation: (Rule) => Rule.required(),
     },
   ],
