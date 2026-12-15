@@ -34,6 +34,8 @@ const RichText: React.FC<Props> = ({content, className}) => {
       ),
     },
     types: {
+      // Inline "Product name": the product's current name (dereferenced in the query)
+      productName: ({value}: any) => <>{value?.name ?? ""}</>,
       image: ({value}: any) => {
         return (
           <figure>

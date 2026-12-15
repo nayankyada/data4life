@@ -19,6 +19,26 @@ export const product = defineType({
       validation: (rule) => rule.required(),
     }),
     defineField({
+      name: "tokenKey",
+      title: "Token key",
+      type: "string",
+      description:
+        "Write {product:KEY} in any text field (headings, alt text, SEO, button labels) to show this product's current name, e.g. {product:collect}. Keep the key the same when renaming.",
+      validation: (rule) =>
+        rule.required().custom(async (value, context) => {
+          if (!value) return true;
+          if (!/^[a-z0-9-]+$/.test(value)) return "Lowercase letters, numbers and hyphens only";
+          const id = context.document?._id.replace(/^drafts\./, "");
+          const taken = await context
+            .getClient({apiVersion: "2025-02-19"})
+            .fetch<number>(
+              `count(*[_type == "product" && !sanity::versionOf($id) && tokenKey == $key])`,
+              {id, key: value},
+            );
+          return taken > 0 ? "Another product already uses this key" : true;
+        }),
+    }),
+    defineField({
       name: "slug",
       type: "slug",
       description:
@@ -29,10 +49,12 @@ export const product = defineType({
     imageWithAlt({name: "logo"}),
   ],
   preview: {
-    select: {title: "name", subtitle: "slug.current", media: "logo"},
-    prepare: ({title, subtitle, media}) => ({
+    select: {title: "name", slug: "slug.current", tokenKey: "tokenKey", media: "logo"},
+    prepare: ({title, slug, tokenKey, media}) => ({
       title,
-      subtitle: subtitle ? `/${subtitle}` : undefined,
+      subtitle: [tokenKey ? `{product:${tokenKey}}` : null, slug ? `/${slug}` : null]
+        .filter(Boolean)
+        .join(" · "),
       media,
     }),
   },

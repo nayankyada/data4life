@@ -1,10 +1,28 @@
-import {HighlighterIcon} from "lucide-react";
-import {defineField, defineType} from "sanity";
+import {HighlighterIcon, Package} from "lucide-react";
+import {defineArrayMember, defineField, defineType} from "sanity";
 
 export const commonRichFields = [
   {
     title: "Block",
     type: "block",
+    // Inline product name: shows the product's current name wherever it is used
+    of: [
+      defineArrayMember({
+        name: "productName",
+        title: "Product name",
+        type: "object",
+        icon: Package,
+        fields: [
+          defineField({
+            name: "product",
+            type: "reference",
+            to: [{type: "product"}],
+            validation: (rule) => rule.required(),
+          }),
+        ],
+        preview: {select: {title: "product.name"}},
+      }),
+    ],
     styles: [
       {title: "Normal", value: "normal"},
       {title: "H1", value: "h1"},

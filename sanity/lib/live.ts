@@ -11,7 +11,8 @@ type SanityFetchArgs = {
 type DefineLiveOptions = {
   client: any;
   serverToken: string;
-  browserToken: string;
+  browserToken: string | false;
+  fetchOptions?: {revalidate?: number | false};
 };
 
 type DefineLiveReturn = {
@@ -26,5 +27,11 @@ const defineLiveTyped = (options: DefineLiveOptions): DefineLiveReturn => {
 export const {sanityFetch, SanityLive} = defineLiveTyped({
   client,
   serverToken: token!,
-  browserToken: token!,
+  // Sent to the browser in draft mode, so it must be read-only (a Viewer token), never
+  // SANITY_STUDIO_TOKEN (which can write). Without it, the Presentation tool still updates
+  // drafts by refreshing the page.
+  browserToken: process.env.SANITY_VIEWER_TOKEN || false,
+  // Fallback: <SanityLive /> revalidates instantly while a visitor has the site open;
+  // without any visitor (e.g. a crawler right after a rename) cached results expire after 60 s.
+  fetchOptions: {revalidate: 60},
 });

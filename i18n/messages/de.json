@@ -6,5 +6,22 @@
     "title": "Seite nicht gefunden",
     "description": "Die gesuchte Seite existiert nicht oder wurde verschoben.",
     "backHome": "Zur Startseite"
+  },
+  "ProductCards": {
+    "learnMore": "Mehr über {name}"
+  },
+  "Jobs": {
+    "apply": "Jetzt bewerben",
+    "employmentType": {
+      "fullTime": "Vollzeit",
+      "partTime": "Teilzeit",
+      "workingStudent": "Werkstudent*in",
+      "internship": "Praktikum"
+    }
+  },
+  "Navigation": {
+    "main": "Hauptnavigation",
+    "footer": "Fußzeilennavigation",
+    "skipToContent": "Zum Inhalt springen"
   }
 }

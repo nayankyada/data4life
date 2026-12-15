@@ -7,6 +7,8 @@
 
 @theme inline {
   --color-background: var(--background);
+  /* Brand colour: placeholder here, set from Site Settings in the layout (step 5) */
+  --color-brand: var(--brand);
   --color-foreground: var(--foreground);
   --font-montserrat: var(--font-montserrat);
   --font-heading: var(--font-montserrat);
@@ -49,6 +51,7 @@
 }
 
 :root {
+  --brand: #1f4e8c;
   --background: oklch(1 0 0);
   --foreground: oklch(0.141 0.005 285.823);
   --card: oklch(1 0 0);

@@ -1,6 +1,7 @@
 import {Briefcase} from "lucide-react";
 import {defineField, defineType} from "sanity";
 import {languageField} from "../fields/language";
+import {checkProductMentions} from "../../lib/validation";
 
 export const job = defineType({
   name: "job",
@@ -38,6 +39,8 @@ export const job = defineType({
       validation: (rule) => rule.uri({scheme: ["http", "https", "mailto"]}),
     }),
   ],
+  // Warns about product names typed as plain text and unknown {product:…} tokens
+  validation: (rule) => rule.custom(checkProductMentions).warning(),
   preview: {
     select: {title: "title", location: "location", language: "language"},
     prepare: ({title, location, language}) => ({

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="48" viewBox="0 0 240 48" role="img" aria-label="Data4Life (placeholder logo)">
+  <!-- Dummy placeholder logo for the case study, not the real Data4Life logo -->
+  <rect x="0" y="4" width="40" height="40" rx="8" fill="#1F4E8C"/>
+  <text x="20" y="32" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">4</text>
+  <text x="52" y="33" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#1F4E8C">Data4Life</text>
+</svg>

@@ -12,6 +12,7 @@ import {presentationTool} from "sanity/presentation";
 // Go to https://www.sanity.io/docs/api-versioning to learn how API versioning works
 import {schemaNames, schemaTypes, singletonType, translatableTypes} from "./sanity/schemaTypes";
 import {structure} from "./sanity/structure";
+import {withSlugRedirects} from "./sanity/actions/publishWithRedirects";
 import {simplerColorInput} from "sanity-plugin-simpler-color-input";
 import {media} from "sanity-plugin-media";
 import {muxInput} from "sanity-plugin-mux-input";
@@ -30,6 +31,8 @@ import {
 const singletonActions = new Set<string>(["publish", "discardChanges", "restore"]);
 
 const singletonTypes = new Set<string>([...singletonType]);
+
+const slugRedirectTypes = new Set<string>(["page", "product"]);
 
 const enabledTranslatableTypes = translatableTypes.filter((type) =>
   (schemaNames as string[]).includes(type),
@@ -54,10 +57,18 @@ export default defineConfig({
       ),
   },
   document: {
-    actions: (input, context) =>
-      singletonTypes.has(context.schemaType)
-        ? input.filter(({action}) => action && singletonActions.has(action))
-        : input,
+    actions: (input, context) => {
+      if (singletonTypes.has(context.schemaType)) {
+        return input.filter(({action}) => action && singletonActions.has(action));
+      }
+      // Publishing a changed slug creates a redirect from the old URL
+      if (slugRedirectTypes.has(context.schemaType)) {
+        return input.map((action) =>
+          action.action === "publish" ? withSlugRedirects(action) : action,
+        );
+      }
+      return input;
+    },
   },
   plugins: [
     structureTool({structure}),

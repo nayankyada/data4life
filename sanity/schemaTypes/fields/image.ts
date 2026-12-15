@@ -28,7 +28,8 @@ export const imageWithAlt = ({
         name: "alt",
         title: "Alternative text",
         type: "string",
-        description: "Describe the image for screen readers and search engines.",
+        description:
+          "Describe the image for screen readers and search engines. Product names: write {product:KEY}, e.g. {product:collect}.",
         validation: (rule) => rule.required().warning("Alt text helps accessibility and SEO"),
       }),
     ],

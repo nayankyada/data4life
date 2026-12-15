@@ -1,4 +1,5 @@
 import type {SanityDocument, SlugValidationContext, ValidationContext} from "sanity";
+import {collectStrings, productToken, productTokenPattern} from "../../lib/tokens";
 
 const apiVersion = "2025-02-19";
 
@@ -54,4 +55,44 @@ export async function findOtherInLanguage(
       language: document.language,
     },
   );
+}
+
+/**
+ * Document-level warning for translated content:
+ * - a product's current name typed as plain text (it would not follow a rename)
+ * - a {product:key} token whose key does not exist
+ */
+export async function checkProductMentions(
+  document: SanityDocument | undefined,
+  context: ValidationContext,
+) {
+  if (!document) return true;
+
+  type ProductNameKey = {name?: string; tokenKey?: string};
+  const products: ProductNameKey[] = await context
+    .getClient({apiVersion})
+    .fetch(`*[_type == "product"]{name, tokenKey}`);
+
+  const text = collectStrings(document).join("\n");
+  const problems: string[] = [];
+
+  for (const {name, tokenKey} of products) {
+    if (name && tokenKey && text.toLowerCase().includes(name.toLowerCase())) {
+      problems.push(
+        `"${name}" is typed as plain text. Use ${productToken(tokenKey)} or the inline "Product name" so a rename updates it.`,
+      );
+    }
+  }
+
+  const knownKeys = new Set(products.map((product) => product.tokenKey));
+  const unknown = [...text.matchAll(productTokenPattern)]
+    .map((match) => match[1])
+    .filter((key) => !knownKeys.has(key));
+  if (unknown.length > 0) {
+    problems.push(
+      `Unknown product token(s): ${[...new Set(unknown)].map(productToken).join(", ")}`,
+    );
+  }
+
+  return problems.length > 0 ? problems.join(" ") : true;
 }

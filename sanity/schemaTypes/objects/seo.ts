@@ -13,7 +13,8 @@ export default defineType({
       name: "seoTitle",
       title: "SEO title",
       type: "string",
-      description: "Leave empty to use the page title (or the product name on product pages).",
+      description:
+        "Leave empty to use the page title (or the product name on product pages). Product names: write {product:KEY}, e.g. {product:collect}.",
       validation: (rule) => rule.max(60).warning("No more than 60 characters"),
     }),
     defineField({
@@ -21,6 +22,7 @@ export default defineType({
       title: "SEO description",
       type: "text",
       rows: 2,
+      description: "Product names: write {product:KEY}, e.g. {product:collect}.",
       validation: (rule) => [
         rule.required().warning("A description helps search results"),
         rule.max(160).warning("No more than 160 characters"),

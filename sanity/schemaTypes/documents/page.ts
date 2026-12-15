@@ -1,7 +1,11 @@
 import {FileText} from "lucide-react";
 import {defineField, defineType} from "sanity";
 import {languageField} from "../fields/language";
-import {findOtherInLanguage, isUniqueSlugPerLanguage} from "../../lib/validation";
+import {
+  checkProductMentions,
+  findOtherInLanguage,
+  isUniqueSlugPerLanguage,
+} from "../../lib/validation";
 import {reservedFirstSegments} from "../../../lib/paths";
 
 type PageType = "standard" | "home" | "product";
@@ -97,6 +101,8 @@ export const page = defineType({
     defineField({name: "sections", type: "pageBuilder", group: "content"}),
     defineField({name: "seo", title: "SEO", type: "seo", group: "seo"}),
   ],
+  // Warns about product names typed as plain text and unknown {product:…} tokens
+  validation: (rule) => rule.custom(checkProductMentions).warning(),
   preview: {
     select: {
       title: "title",
