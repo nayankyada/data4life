@@ -1,41 +1,32 @@
-import type {Locale} from "@/i18n/languages";
+import {locales, type Locale} from "@/i18n/languages";
+import {isDetailPageType} from "./pageTypes";
 
-/**
- * First URL segment for product pages, per language:
- * /en/solutions/{product slug}, /de/loesungen/{product slug}.
- * No Next/server imports: the Studio uses this file too (validation, redirect action).
- */
-export const productBasePath: Record<Locale, string> = {
-  en: "solutions",
-  de: "loesungen",
-};
-
-export const reservedFirstSegments = Object.values(productBasePath);
+/** No Next/server imports: the Studio uses this file too (redirect action). */
 
 export const isLocale = (value: string | null | undefined): value is Locale =>
-  Boolean(value && value in productBasePath);
+  (locales as readonly string[]).includes(value ?? "");
 
 export type PagePathInput = {
+  _type?: string | null;
   language?: string | null;
-  pageType?: string | null;
   slug?: string | null;
-  productSlug?: string | null;
+  /** Slug of the listing page (Products / Jobs) a detail page lives under. */
+  parentSlug?: string | null;
 };
 
 /**
- * The one place URLs are built: /en, /en/solutions/{product}, /en/{slug}.
+ * The one place URLs are built, from slugs managed in Sanity:
+ *   home                       → /en
+ *   aboutPage, productsPage, … → /en/{slug}
+ *   productDetail, jobDetail   → /en/{listing page slug}/{slug}
  * Shared by the site (links, metadata), the proxy (redirect targets) and the Studio.
  */
-export function buildPagePath({language, pageType, slug, productSlug}: PagePathInput) {
+export function buildPagePath({_type, language, slug, parentSlug}: PagePathInput) {
   if (!isLocale(language)) return null;
-  switch (pageType) {
-    case "home":
-      return `/${language}`;
-    case "product":
-      return productSlug ? `/${language}/${productBasePath[language]}/${productSlug}` : null;
-    default:
-      return slug ? `/${language}/${slug}` : null;
-  }
+  if (_type === "home") return `/${language}`;
+  if (!slug) return null;
+  if (isDetailPageType(_type)) return parentSlug ? `/${language}/${parentSlug}/${slug}` : null;
+  return `/${language}/${slug}`;
 }
 
 /** Lowercase, no trailing slash (except "/"): how redirect sources are compared. */

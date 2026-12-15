@@ -1,11 +1,10 @@
-import {getTranslations} from "next-intl/server";
-import {stegaClean} from "next-sanity";
+import Link from "next/link";
+import {JobFacts} from "@/components/common/jobFacts";
+import {getPagePath} from "@/lib/links";
 import type {SectionOf} from "./types";
 
-const employmentTypes = ["fullTime", "partTime", "workingStudent", "internship"] as const;
-
-export async function JobList({section}: {section: SectionOf<"jobList">}) {
-  const t = await getTranslations("Jobs");
+/** All job pages in the page's language, each linking to its own page. */
+export function JobList({section}: {section: SectionOf<"jobList">}) {
   const jobs = section.jobs ?? [];
 
   return (
@@ -17,23 +16,21 @@ export async function JobList({section}: {section: SectionOf<"jobList">}) {
       ) : (
         <ul className="flex flex-col gap-4">
           {jobs.map((job) => {
-            const type = stegaClean(job.employmentType);
-            const typeLabel =
-              type && (employmentTypes as readonly string[]).includes(type)
-                ? t(`employmentType.${type as (typeof employmentTypes)[number]}`)
-                : null;
+            const href = getPagePath(job);
             return (
-              <li key={job._id} className="flex flex-col gap-2 rounded-lg border p-6">
-                <h3 className="text-xl font-semibold">{job.title}</h3>
-                <p className="text-muted-foreground text-sm">
-                  {[job.department, job.location, typeLabel].filter(Boolean).join(" · ")}
-                </p>
+              <li key={job._id} className="relative flex flex-col gap-2 rounded-lg border p-6">
+                <h3 className="text-xl font-semibold">
+                  {href ? (
+                    // The whole card is clickable through the link's ::after
+                    <Link href={href} className="hover:text-brand after:absolute after:inset-0">
+                      {job.title}
+                    </Link>
+                  ) : (
+                    job.title
+                  )}
+                </h3>
+                <JobFacts job={job} />
                 {job.summary ? <p>{job.summary}</p> : null}
-                {job.applyUrl ? (
-                  <a href={job.applyUrl} className="text-brand font-medium underline">
-                    {t("apply")}
-                  </a>
-                ) : null}
               </li>
             );
           })}

@@ -1,14 +1,26 @@
 import {defineQuery} from "next-sanity";
 
-/** What any link to a page needs: enough to build its URL and its label. */
+/**
+ * What any link to a page needs: enough to build its URL and its label.
+ * Detail pages carry the slug of their listing page (Products / Jobs) in the same language,
+ * so their URL follows when that slug changes. Product pages are titled by the product name.
+ */
 const pageRef = /* groq */ `
   _id,
+  _type,
   language,
-  pageType,
-  title,
+  "title": select(_type == "productDetail" => name, title),
   "slug": slug.current,
-  "productName": product->name,
-  "productSlug": product->slug.current
+  "parentSlug": select(
+    _type == "productDetail" => *[_type == "productsPage" && language == ^.language][0].slug.current,
+    _type == "jobDetail" => *[_type == "jobsPage" && language == ^.language][0].slug.current
+  )
+`;
+
+/** Every language version of the current document (itself included), from translation.metadata. */
+const translationsField = /* groq */ `
+  "translations": *[_type == "translation.metadata" && references(^._id)][0]
+    .translations[].value->{${pageRef}}
 `;
 
 const linkFields = /* groq */ `
@@ -18,6 +30,20 @@ const linkFields = /* groq */ `
   url,
   openInNewTab,
   "page": page->{${pageRef}}
+`;
+
+/** Rich text with inline product names resolved to the product's current name. */
+const richTextFields = /* groq */ `
+  ...,
+  children[]{
+    ...,
+    _type == "productName" => {"name": product->name}
+  }
+`;
+
+const productCardFields = /* groq */ `
+  ${pageRef},
+  logo
 `;
 
 const sectionFields = /* groq */ `
@@ -30,36 +56,29 @@ const sectionFields = /* groq */ `
       action{${linkFields}}
     },
     _type == "textWithImage" => {
-      body[]{
-        ...,
-        children[]{
-          ...,
-          _type == "productName" => {"name": product->name}
-        }
-      }
+      body[]{${richTextFields}}
     },
     _type == "productCards" => {
-      cards[]{
-        _key,
-        description,
-        "product": product->{_id, name, logo},
-        "page": *[
-          _type == "page" &&
-          pageType == "product" &&
-          language == $language &&
-          product._ref == ^.product._ref
-        ][0]{${pageRef}}
-      }
+      "cards": select(
+        count(cards) > 0 => cards[]{
+          _key,
+          "description": coalesce(description, product->summary),
+          "product": product->{${productCardFields}}
+        },
+        *[_type == "productDetail" && language == $language] | order(name asc){
+          "_key": _id,
+          "description": summary,
+          "product": {${productCardFields}}
+        }
+      )
     },
     _type == "jobList" => {
-      "jobs": *[_type == "job" && language == $language] | order(title asc){
-        _id,
-        title,
+      "jobs": *[_type == "jobDetail" && language == $language] | order(title asc){
+        ${pageRef},
         department,
         location,
         employmentType,
-        summary,
-        applyUrl
+        summary
       }
     }
   }
@@ -69,36 +88,60 @@ const pageFields = /* groq */ `
   ${pageRef},
   seo,
   ${sectionFields},
-  "translations": *[_type == "translation.metadata" && references(^._id)][0]
-    .translations[].value->{${pageRef}}
+  ${translationsField}
 `;
 
 export const homePageQuery = defineQuery(`
-  *[_type == "page" && pageType == "home" && language == $language][0]{${pageFields}}
+  *[_type == "home" && language == $language][0]{${pageFields}}
 `);
 
-export const standardPageQuery = defineQuery(`
-  *[_type == "page" && pageType == "standard" && language == $language && slug.current == $slug][0]{${pageFields}}
+/** /{language}/{slug}: About us, Products or Jobs, found by the slug managed in Sanity. */
+export const topLevelPageQuery = defineQuery(`
+  *[
+    _type in ["aboutPage", "productsPage", "jobsPage"] &&
+    language == $language &&
+    slug.current == $slug
+  ][0]{${pageFields}}
 `);
 
-export const productPageQuery = defineQuery(`
-  *[_type == "page" && pageType == "product" && language == $language && product->slug.current == $slug][0]{${pageFields}}
+/** /{language}/{parent}/{slug}: a product or job page under its listing page's slug. */
+export const detailPageQuery = defineQuery(`
+  *[
+    language == $language &&
+    slug.current == $slug &&
+    (
+      (_type == "productDetail" && *[_type == "productsPage" && language == $language][0].slug.current == $parent) ||
+      (_type == "jobDetail" && *[_type == "jobsPage" && language == $language][0].slug.current == $parent)
+    )
+  ][0]{
+    ${pageFields},
+    _type == "productDetail" => {summary, logo},
+    _type == "jobDetail" => {
+      department,
+      location,
+      employmentType,
+      summary,
+      applyUrl,
+      description[]{${richTextFields}}
+    }
+  }
 `);
 
-/** Every product's token key and current name, for {product:key} replacement. */
+/** Token key and current name of every product in $language, for {product:key} replacement. */
 export const productTokensQuery = defineQuery(`
-  *[_type == "product" && defined(tokenKey) && defined(name)]{tokenKey, name}
+  *[_type == "productDetail" && language == $language && defined(tokenKey) && defined(name)]{
+    tokenKey,
+    name
+  }
 `);
 
-/**
- * A navigation item: the referenced page, plus its translation in $language
- * (nav items can point at any language's version of a page).
- */
+/** A navigation item: the referenced page (any language) with all its language versions. */
 const navItemFields = /* groq */ `
   _key,
-  "page": @->{${pageRef}},
-  "translation": *[_type == "translation.metadata" && references(^._ref)][0]
-    .translations[language == $language][0].value->{${pageRef}}
+  "page": @->{
+    ${pageRef},
+    ${translationsField}
+  }
 `;
 
 /** Brand basics + navigation, stored once in Site Settings. */
@@ -121,12 +164,7 @@ export const redirectsQuery = defineQuery(`
     statusCode,
     destinationType,
     externalUrl,
-    "page": destination->{
-      language,
-      pageType,
-      "slug": slug.current,
-      "productSlug": product->slug.current
-    }
+    "page": destination->{${pageRef}}
   }
 `);
 

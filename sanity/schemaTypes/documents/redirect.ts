@@ -1,5 +1,6 @@
 import {CornerDownRight} from "lucide-react";
 import {defineField, defineType} from "sanity";
+import {pageTypes} from "../../../lib/pageTypes";
 
 type RedirectParent = {destinationType?: "internal" | "external"};
 
@@ -54,7 +55,7 @@ export const redirect = defineType({
       name: "destination",
       title: "Page",
       type: "reference",
-      to: [{type: "page"}],
+      to: pageTypes.map((type) => ({type})),
       description: "Points at the page itself, so it keeps working when the page's URL changes.",
       hidden: ({document}) => !isInternal(document),
       validation: (rule) =>
@@ -100,7 +101,7 @@ export const redirect = defineType({
       source: "source",
       destinationType: "destinationType",
       pageTitle: "destination.title",
-      productName: "destination.product.name",
+      productName: "destination.name",
       pageLanguage: "destination.language",
       externalUrl: "externalUrl",
       statusCode: "statusCode",

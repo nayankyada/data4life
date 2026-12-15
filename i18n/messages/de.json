@@ -17,7 +17,8 @@
       "partTime": "Teilzeit",
       "workingStudent": "Werkstudent*in",
       "internship": "Praktikum"
-    }
+    },
+    "allJobs": "Alle offenen Stellen"
   },
   "Navigation": {
     "main": "Hauptnavigation",

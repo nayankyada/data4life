@@ -1,12 +1,14 @@
 import type {
+  DetailPageQueryResult,
   HomePageQueryResult,
-  ProductPageQueryResult,
-  StandardPageQueryResult,
+  TopLevelPageQueryResult,
 } from "@/sanity.types";
 
 export type PageData = NonNullable<
-  HomePageQueryResult | StandardPageQueryResult | ProductPageQueryResult
+  HomePageQueryResult | TopLevelPageQueryResult | DetailPageQueryResult
 >;
+
+export type JobPageData = Extract<PageData, {_type: "jobDetail"}>;
 
 export type SectionData = NonNullable<PageData["sections"]>[number];
 

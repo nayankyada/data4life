@@ -1,6 +1,7 @@
 import {Settings} from "lucide-react";
 import {defineArrayMember, defineField, defineType} from "sanity";
 import {imageWithAlt} from "../fields/image";
+import {pageTypes} from "../../../lib/pageTypes";
 
 const navigationField = (name: string, title: string) =>
   defineField({
@@ -10,7 +11,7 @@ const navigationField = (name: string, title: string) =>
     group: "navigation",
     description:
       "Pick pages in any language: each language shows its own translation, labelled with that page's title (or product name).",
-    of: [defineArrayMember({type: "reference", to: [{type: "page"}]})],
+    of: [defineArrayMember({type: "reference", to: pageTypes.map((type) => ({type}))})],
     validation: (rule) => rule.unique(),
   });
 

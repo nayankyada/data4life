@@ -17,7 +17,8 @@
       "partTime": "Part-time",
       "workingStudent": "Working student",
       "internship": "Internship"
-    }
+    },
+    "allJobs": "All open positions"
   },
   "Navigation": {
     "main": "Main navigation",

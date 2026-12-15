@@ -207,7 +207,7 @@
   },
   {
     "type": "type",
-    "name": "product.reference",
+    "name": "productDetail.reference",
     "value": {
       "type": "object",
       "attributes": {
@@ -232,7 +232,7 @@
           "optional": true
         }
       },
-      "dereferencesTo": "product"
+      "dereferencesTo": "productDetail"
     }
   },
   {
@@ -273,7 +273,7 @@
                   "type": "objectAttribute",
                   "value": {
                     "type": "inline",
-                    "name": "product.reference"
+                    "name": "productDetail.reference"
                   },
                   "optional": false
                 },
@@ -305,7 +305,7 @@
               }
             }
           },
-          "optional": false
+          "optional": true
         }
       }
     }
@@ -882,7 +882,7 @@
                             "type": "objectAttribute",
                             "value": {
                               "type": "inline",
-                              "name": "product.reference"
+                              "name": "productDetail.reference"
                             },
                             "optional": false
                           },
@@ -1120,7 +1120,7 @@
   },
   {
     "type": "type",
-    "name": "page.reference",
+    "name": "home.reference",
     "value": {
       "type": "object",
       "attributes": {
@@ -1145,7 +1145,127 @@
           "optional": true
         }
       },
-      "dereferencesTo": "page"
+      "dereferencesTo": "home"
+    }
+  },
+  {
+    "type": "type",
+    "name": "aboutPage.reference",
+    "value": {
+      "type": "object",
+      "attributes": {
+        "_ref": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          }
+        },
+        "_type": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string",
+            "value": "reference"
+          }
+        },
+        "_weak": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "boolean"
+          },
+          "optional": true
+        }
+      },
+      "dereferencesTo": "aboutPage"
+    }
+  },
+  {
+    "type": "type",
+    "name": "productsPage.reference",
+    "value": {
+      "type": "object",
+      "attributes": {
+        "_ref": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          }
+        },
+        "_type": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string",
+            "value": "reference"
+          }
+        },
+        "_weak": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "boolean"
+          },
+          "optional": true
+        }
+      },
+      "dereferencesTo": "productsPage"
+    }
+  },
+  {
+    "type": "type",
+    "name": "jobsPage.reference",
+    "value": {
+      "type": "object",
+      "attributes": {
+        "_ref": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          }
+        },
+        "_type": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string",
+            "value": "reference"
+          }
+        },
+        "_weak": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "boolean"
+          },
+          "optional": true
+        }
+      },
+      "dereferencesTo": "jobsPage"
+    }
+  },
+  {
+    "type": "type",
+    "name": "jobDetail.reference",
+    "value": {
+      "type": "object",
+      "attributes": {
+        "_ref": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          }
+        },
+        "_type": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string",
+            "value": "reference"
+          }
+        },
+        "_weak": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "boolean"
+          },
+          "optional": true
+        }
+      },
+      "dereferencesTo": "jobDetail"
     }
   },
   {
@@ -1181,8 +1301,33 @@
         "page": {
           "type": "objectAttribute",
           "value": {
-            "type": "inline",
-            "name": "page.reference"
+            "type": "union",
+            "of": [
+              {
+                "type": "inline",
+                "name": "home.reference"
+              },
+              {
+                "type": "inline",
+                "name": "aboutPage.reference"
+              },
+              {
+                "type": "inline",
+                "name": "productsPage.reference"
+              },
+              {
+                "type": "inline",
+                "name": "jobsPage.reference"
+              },
+              {
+                "type": "inline",
+                "name": "productDetail.reference"
+              },
+              {
+                "type": "inline",
+                "name": "jobDetail.reference"
+              }
+            ]
           },
           "optional": true
         },
@@ -1349,8 +1494,33 @@
       "destination": {
         "type": "objectAttribute",
         "value": {
-          "type": "inline",
-          "name": "page.reference"
+          "type": "union",
+          "of": [
+            {
+              "type": "inline",
+              "name": "home.reference"
+            },
+            {
+              "type": "inline",
+              "name": "aboutPage.reference"
+            },
+            {
+              "type": "inline",
+              "name": "productsPage.reference"
+            },
+            {
+              "type": "inline",
+              "name": "jobsPage.reference"
+            },
+            {
+              "type": "inline",
+              "name": "productDetail.reference"
+            },
+            {
+              "type": "inline",
+              "name": "jobDetail.reference"
+            }
+          ]
         },
         "optional": true
       },
@@ -1558,19 +1728,33 @@
         "value": {
           "type": "array",
           "of": {
-            "type": "object",
-            "attributes": {
-              "_key": {
-                "type": "objectAttribute",
-                "value": {
-                  "type": "string"
-                }
+            "type": "union",
+            "of": [
+              {
+                "type": "inline",
+                "name": "home.reference"
+              },
+              {
+                "type": "inline",
+                "name": "aboutPage.reference"
+              },
+              {
+                "type": "inline",
+                "name": "productsPage.reference"
+              },
+              {
+                "type": "inline",
+                "name": "jobsPage.reference"
+              },
+              {
+                "type": "inline",
+                "name": "productDetail.reference"
+              },
+              {
+                "type": "inline",
+                "name": "jobDetail.reference"
               }
-            },
-            "rest": {
-              "type": "inline",
-              "name": "page.reference"
-            }
+            ]
           }
         },
         "optional": true
@@ -1580,19 +1764,33 @@
         "value": {
           "type": "array",
           "of": {
-            "type": "object",
-            "attributes": {
-              "_key": {
-                "type": "objectAttribute",
-                "value": {
-                  "type": "string"
-                }
+            "type": "union",
+            "of": [
+              {
+                "type": "inline",
+                "name": "home.reference"
+              },
+              {
+                "type": "inline",
+                "name": "aboutPage.reference"
+              },
+              {
+                "type": "inline",
+                "name": "productsPage.reference"
+              },
+              {
+                "type": "inline",
+                "name": "jobsPage.reference"
+              },
+              {
+                "type": "inline",
+                "name": "productDetail.reference"
+              },
+              {
+                "type": "inline",
+                "name": "jobDetail.reference"
               }
-            },
-            "rest": {
-              "type": "inline",
-              "name": "page.reference"
-            }
+            ]
           }
         },
         "optional": true
@@ -1817,36 +2015,6 @@
     }
   },
   {
-    "type": "type",
-    "name": "job.reference",
-    "value": {
-      "type": "object",
-      "attributes": {
-        "_ref": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "string"
-          }
-        },
-        "_type": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "string",
-            "value": "reference"
-          }
-        },
-        "_weak": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "boolean"
-          },
-          "optional": true
-        }
-      },
-      "dereferencesTo": "job"
-    }
-  },
-  {
     "name": "internationalizedArrayReferenceValue",
     "type": "type",
     "value": {
@@ -1866,11 +2034,27 @@
             "of": [
               {
                 "type": "inline",
-                "name": "page.reference"
+                "name": "home.reference"
               },
               {
                 "type": "inline",
-                "name": "job.reference"
+                "name": "aboutPage.reference"
+              },
+              {
+                "type": "inline",
+                "name": "productsPage.reference"
+              },
+              {
+                "type": "inline",
+                "name": "jobsPage.reference"
+              },
+              {
+                "type": "inline",
+                "name": "productDetail.reference"
+              },
+              {
+                "type": "inline",
+                "name": "jobDetail.reference"
               }
             ]
           },
@@ -1887,7 +2071,7 @@
     }
   },
   {
-    "name": "job",
+    "name": "jobDetail",
     "type": "document",
     "attributes": {
       "_id": {
@@ -1900,7 +2084,7 @@
         "type": "objectAttribute",
         "value": {
           "type": "string",
-          "value": "job"
+          "value": "jobDetail"
         }
       },
       "_createdAt": {
@@ -1934,6 +2118,14 @@
           "type": "string"
         },
         "optional": false
+      },
+      "slug": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "inline",
+          "name": "slug"
+        },
+        "optional": true
       },
       "department": {
         "type": "objectAttribute",
@@ -1981,106 +2173,18 @@
         },
         "optional": true
       },
+      "description": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "inline",
+          "name": "blockContent"
+        },
+        "optional": true
+      },
       "applyUrl": {
         "type": "objectAttribute",
         "value": {
           "type": "string"
-        },
-        "optional": true
-      }
-    }
-  },
-  {
-    "name": "page",
-    "type": "document",
-    "attributes": {
-      "_id": {
-        "type": "objectAttribute",
-        "value": {
-          "type": "string"
-        }
-      },
-      "_type": {
-        "type": "objectAttribute",
-        "value": {
-          "type": "string",
-          "value": "page"
-        }
-      },
-      "_createdAt": {
-        "type": "objectAttribute",
-        "value": {
-          "type": "string"
-        }
-      },
-      "_updatedAt": {
-        "type": "objectAttribute",
-        "value": {
-          "type": "string"
-        }
-      },
-      "_rev": {
-        "type": "objectAttribute",
-        "value": {
-          "type": "string"
-        }
-      },
-      "language": {
-        "type": "objectAttribute",
-        "value": {
-          "type": "string"
-        },
-        "optional": true
-      },
-      "pageType": {
-        "type": "objectAttribute",
-        "value": {
-          "type": "union",
-          "of": [
-            {
-              "type": "string",
-              "value": "standard"
-            },
-            {
-              "type": "string",
-              "value": "home"
-            },
-            {
-              "type": "string",
-              "value": "product"
-            }
-          ]
-        },
-        "optional": false
-      },
-      "product": {
-        "type": "objectAttribute",
-        "value": {
-          "type": "inline",
-          "name": "product.reference"
-        },
-        "optional": true
-      },
-      "title": {
-        "type": "objectAttribute",
-        "value": {
-          "type": "string"
-        },
-        "optional": true
-      },
-      "slug": {
-        "type": "objectAttribute",
-        "value": {
-          "type": "inline",
-          "name": "slug"
-        },
-        "optional": true
-      },
-      "sections": {
-        "type": "objectAttribute",
-        "value": {
-          "type": "inline",
-          "name": "pageBuilder"
         },
         "optional": true
       },
@@ -2125,7 +2229,7 @@
     }
   },
   {
-    "name": "product",
+    "name": "jobsPage",
     "type": "document",
     "attributes": {
       "_id": {
@@ -2138,7 +2242,7 @@
         "type": "objectAttribute",
         "value": {
           "type": "string",
-          "value": "product"
+          "value": "jobsPage"
         }
       },
       "_createdAt": {
@@ -2158,6 +2262,305 @@
         "value": {
           "type": "string"
         }
+      },
+      "language": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": true
+      },
+      "title": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": false
+      },
+      "slug": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "inline",
+          "name": "slug"
+        },
+        "optional": true
+      },
+      "sections": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "inline",
+          "name": "pageBuilder"
+        },
+        "optional": true
+      },
+      "seo": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "inline",
+          "name": "seo"
+        },
+        "optional": true
+      }
+    }
+  },
+  {
+    "name": "productsPage",
+    "type": "document",
+    "attributes": {
+      "_id": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        }
+      },
+      "_type": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string",
+          "value": "productsPage"
+        }
+      },
+      "_createdAt": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        }
+      },
+      "_updatedAt": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        }
+      },
+      "_rev": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        }
+      },
+      "language": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": true
+      },
+      "title": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": false
+      },
+      "slug": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "inline",
+          "name": "slug"
+        },
+        "optional": true
+      },
+      "sections": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "inline",
+          "name": "pageBuilder"
+        },
+        "optional": true
+      },
+      "seo": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "inline",
+          "name": "seo"
+        },
+        "optional": true
+      }
+    }
+  },
+  {
+    "name": "aboutPage",
+    "type": "document",
+    "attributes": {
+      "_id": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        }
+      },
+      "_type": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string",
+          "value": "aboutPage"
+        }
+      },
+      "_createdAt": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        }
+      },
+      "_updatedAt": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        }
+      },
+      "_rev": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        }
+      },
+      "language": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": true
+      },
+      "title": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": false
+      },
+      "slug": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "inline",
+          "name": "slug"
+        },
+        "optional": true
+      },
+      "sections": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "inline",
+          "name": "pageBuilder"
+        },
+        "optional": true
+      },
+      "seo": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "inline",
+          "name": "seo"
+        },
+        "optional": true
+      }
+    }
+  },
+  {
+    "name": "home",
+    "type": "document",
+    "attributes": {
+      "_id": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        }
+      },
+      "_type": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string",
+          "value": "home"
+        }
+      },
+      "_createdAt": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        }
+      },
+      "_updatedAt": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        }
+      },
+      "_rev": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        }
+      },
+      "language": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": true
+      },
+      "title": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": false
+      },
+      "sections": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "inline",
+          "name": "pageBuilder"
+        },
+        "optional": true
+      },
+      "seo": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "inline",
+          "name": "seo"
+        },
+        "optional": true
+      }
+    }
+  },
+  {
+    "name": "productDetail",
+    "type": "document",
+    "attributes": {
+      "_id": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        }
+      },
+      "_type": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string",
+          "value": "productDetail"
+        }
+      },
+      "_createdAt": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        }
+      },
+      "_updatedAt": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        }
+      },
+      "_rev": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        }
+      },
+      "language": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": true
       },
       "name": {
         "type": "objectAttribute",
@@ -2179,7 +2582,14 @@
           "type": "inline",
           "name": "slug"
         },
-        "optional": false
+        "optional": true
+      },
+      "summary": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": true
       },
       "logo": {
         "type": "objectAttribute",
@@ -2232,6 +2642,22 @@
               }
             }
           }
+        },
+        "optional": true
+      },
+      "sections": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "inline",
+          "name": "pageBuilder"
+        },
+        "optional": true
+      },
+      "seo": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "inline",
+          "name": "seo"
         },
         "optional": true
       }

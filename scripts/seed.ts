@@ -1,15 +1,16 @@
 /**
- * Seeds the content as it is *before* the rebrand: product "D4L Collect", the four pages
- * in English and German, jobs, Site Settings and the redirects from the old URLs.
+ * Seeds the content as it is *before* the rebrand: product "D4L Collect", all pages in
+ * English and German, jobs, Site Settings and the redirects from the old data4life.care URLs.
  * Text is shortened from the public data4life.care site. Anything invented is marked "Dummy".
  * Images and logos are generated placeholders.
  *
  * Run (needs a token with write access: SANITY_WRITE_TOKEN, or SANITY_STUDIO_TOKEN):
  *   npx sanity exec scripts/seed.ts             create what is missing, never overwrite
  *   npx sanity exec scripts/seed.ts -- --reset  restore everything (e.g. before a demo):
- *                                                overwrites seeded documents, renames the
- *                                                product back to "D4L Collect" and removes
- *                                                automatically created redirects
+ *                                                overwrites seeded documents and drops their
+ *                                                drafts, renames the product back to
+ *                                                "D4L Collect", removes automatically created
+ *                                                redirects and documents of removed types
  * or with your Sanity CLI login, if that account is a member of the project:
  *   npx sanity exec scripts/seed.ts --with-user-token
  *
@@ -34,17 +35,24 @@ const client = createClient({
   apiVersion: "2025-02-19",
   token,
   useCdn: false,
+  // Drafts included, so --reset also finds unpublished documents
+  perspective: "raw",
 });
 
 const reset = process.argv.includes("--reset");
+
+/** Types that existed before the page types were split up. --reset deletes their documents. */
+const removedTypes = ["page", "product", "job"];
 
 // ---------------------------------------------------------------------------------------------
 // Helpers
 
 type Doc = {_id: string; _type: string; [key: string]: unknown};
+type Lang = "en" | "de";
 
 const key = () => randomUUID().slice(0, 12);
 const ref = (id: string) => ({_type: "reference", _ref: id});
+const slug = (current: string) => ({_type: "slug", current});
 const span = (text: string, marks: string[] = []) => ({_type: "span", _key: key(), text, marks});
 const productName = (productId: string) => ({
   _type: "productName",
@@ -63,6 +71,7 @@ const bullet = (...children: (string | object)[]) => ({
   listItem: "bullet",
   level: 1,
 });
+const heading = (text: string) => ({...block(text), style: "h3"});
 const pageLink = (pageId: string, label?: string) => ({
   _type: "link",
   _key: key(),
@@ -80,6 +89,11 @@ const externalLink = (url: string, label: string) => ({
   openInNewTab: true,
 });
 const image = (assetId: string, alt: string) => ({_type: "image", asset: ref(assetId), alt});
+const seo = (seoDescription: string, seoTitle?: string) => ({
+  _type: "seo",
+  ...(seoTitle ? {seoTitle} : {}),
+  seoDescription,
+});
 
 const hero = (fields: {heading: string; text?: string; image?: object; actions?: object[]}) => ({
   _type: "hero",
@@ -104,16 +118,17 @@ const stat = (value: string, label: string, source: string, url: string) => ({
   label,
   source: {title: source, url},
 });
-const productCards = (fields: {heading?: string; intro?: string; cards: object[]}) => ({
+/** No cards: the section lists every product in the page's language. */
+const productCards = (fields: {heading?: string; intro?: string; cards?: object[]}) => ({
   _type: "productCards",
   _key: key(),
   ...fields,
 });
-const productCard = (productId: string, description: string) => ({
+const productCard = (productId: string, description?: string) => ({
   _type: "productCard",
   _key: key(),
   product: ref(productId),
-  description,
+  ...(description ? {description} : {}),
 });
 const callToAction = (fields: {heading: string; text?: string; action: object}) => ({
   _type: "callToAction",
@@ -127,7 +142,7 @@ const jobList = (fields: {heading?: string; intro?: string; emptyText?: string})
 });
 
 /** Links translations the same way the Studio's Translations menu does. */
-const translationMetadata = (id: string, schemaType: string, docs: Record<string, string>) => ({
+const translationMetadata = (id: string, schemaType: string, docs: Record<Lang, string>) => ({
   _id: id,
   _type: "translation.metadata",
   schemaTypes: [schemaType],
@@ -191,16 +206,15 @@ async function uploadSvg(svg: string, filename: string) {
 // ---------------------------------------------------------------------------------------------
 // IDs
 
-const PRODUCT = "product-collect";
-const PRODUCT_D2E = "product-data2evidence";
-const HOME_EN = "page-home-en";
-const HOME_DE = "page-home-de";
-const COLLECT_EN = "page-collect-en";
-const COLLECT_DE = "page-collect-de";
-const ABOUT_EN = "page-about-en";
-const ABOUT_DE = "page-about-de";
-const CAREERS_EN = "page-careers-en";
-const CAREERS_DE = "page-careers-de";
+const HOME = {en: "home-en", de: "home-de"};
+const ABOUT = {en: "aboutPage-en", de: "aboutPage-de"};
+const PRODUCTS = {en: "productsPage-en", de: "productsPage-de"};
+const JOBS = {en: "jobsPage-en", de: "jobsPage-de"};
+const COLLECT = {en: "productDetail-collect-en", de: "productDetail-collect-de"};
+const D2E = {en: "productDetail-data2evidence-en", de: "productDetail-data2evidence-de"};
+const JOB_FRONTEND = {en: "jobDetail-frontend-en", de: "jobDetail-frontend-de"};
+const JOB_PM = {en: "jobDetail-product-manager-en", de: "jobDetail-product-manager-de"};
+const JOB_COMMS = {en: "jobDetail-communications-en", de: "jobDetail-communications-de"};
 
 const ABOUT_URL = "https://www.data4life.care/en/about-us/";
 const JOBS_URL = "https://www.data4life.care/en/jobs/";
@@ -221,7 +235,7 @@ async function buildDocuments(): Promise<Doc[]> {
       uploadSvg(placeholderSvg("Working at Data4Life"), "workplace-placeholder.svg"),
     ]);
 
-  const aboutStats = (language: "en" | "de") =>
+  const aboutStats = (language: Lang) =>
     language === "en"
       ? [
           stat("2017", "Founded", "Data4Life: About us", ABOUT_URL),
@@ -234,32 +248,12 @@ async function buildDocuments(): Promise<Doc[]> {
           stat("2 Monate", "Remote-Arbeit im Ausland pro Jahr", "Data4Life: Jobs", JOBS_URL),
         ];
 
-  const products: Doc[] = [
+  // -- One-per-language pages ----------------------------------------------------------------
+  const home: Doc[] = [
     {
-      _id: PRODUCT,
-      _type: "product",
-      name: "D4L Collect",
-      tokenKey: "collect",
-      slug: {_type: "slug", current: "d4l-collect"},
-      logo: image(collectLogo, "{product:collect} logo"),
-    },
-    {
-      _id: PRODUCT_D2E,
-      _type: "product",
-      name: "Data2Evidence",
-      tokenKey: "data2evidence",
-      slug: {_type: "slug", current: "data2evidence"},
-      logo: image(d2eLogo, "{product:data2evidence} logo"),
-    },
-  ];
-
-  const pages: Doc[] = [
-    // -- Homepage ------------------------------------------------------------------------------
-    {
-      _id: HOME_EN,
-      _type: "page",
+      _id: HOME.en,
+      _type: "home",
       language: "en",
-      pageType: "home",
       title: "Home",
       sections: [
         hero({
@@ -267,19 +261,16 @@ async function buildDocuments(): Promise<Doc[]> {
           text: "Developing open-source infrastructure for collecting, standardizing, and analyzing health data.",
           image: image(ecosystem, "Illustration of an interoperable research ecosystem"),
           // No labels: the buttons show the pages' titles (the product page's is the product name)
-          actions: [pageLink(COLLECT_EN), pageLink(ABOUT_EN)],
+          actions: [pageLink(COLLECT.en), pageLink(ABOUT.en)],
         }),
         productCards({
           heading: "One interoperable ecosystem for real-world evidence generation",
           cards: [
             productCard(
-              PRODUCT,
+              COLLECT.en,
               "Design and conduct clinical or epidemiological studies through a secure researcher workspace and participant mobile application.",
             ),
-            productCard(
-              PRODUCT_D2E,
-              "Transform source data into the OMOP Common Data Model, run analyses, and generate reproducible real-world evidence in one workspace.",
-            ),
+            productCard(D2E.en),
           ],
         }),
         textWithImage({
@@ -305,36 +296,30 @@ async function buildDocuments(): Promise<Doc[]> {
           ),
         }),
       ],
-      seo: {
-        _type: "seo",
-        seoDescription:
-          "Data4Life develops open-source software for collecting, standardizing, and analyzing health data.",
-      },
+      seo: seo(
+        "Data4Life develops open-source software for collecting, standardizing, and analyzing health data.",
+      ),
     },
     {
-      _id: HOME_DE,
-      _type: "page",
+      _id: HOME.de,
+      _type: "home",
       language: "de",
-      pageType: "home",
       title: "Startseite",
       sections: [
         hero({
           heading: "Software für klinische Forschung auf Basis offener Standards",
           text: "Wir entwickeln Open-Source-Infrastruktur, um Gesundheitsdaten zu erheben, zu standardisieren und zu analysieren.",
           image: image(ecosystem, "Illustration eines interoperablen Forschungs-Ökosystems"),
-          actions: [pageLink(COLLECT_DE), pageLink(ABOUT_DE)],
+          actions: [pageLink(COLLECT.de), pageLink(ABOUT.de)],
         }),
         productCards({
           heading: "Ein interoperables Ökosystem für Real-World-Evidenz",
           cards: [
             productCard(
-              PRODUCT,
+              COLLECT.de,
               "Planen und führen Sie klinische oder epidemiologische Studien mit einem sicheren Arbeitsbereich für Forschende und einer App für Teilnehmende durch.",
             ),
-            productCard(
-              PRODUCT_D2E,
-              "Überführen Sie Quelldaten in das OMOP Common Data Model, führen Sie Analysen durch und erzeugen Sie reproduzierbare Real-World-Evidenz.",
-            ),
+            productCard(D2E.de),
           ],
         }),
         textWithImage({
@@ -360,115 +345,19 @@ async function buildDocuments(): Promise<Doc[]> {
           ),
         }),
       ],
-      seo: {
-        _type: "seo",
-        seoDescription:
-          "Data4Life entwickelt Open-Source-Software, um Gesundheitsdaten zu erheben, zu standardisieren und zu analysieren.",
-      },
+      seo: seo(
+        "Data4Life entwickelt Open-Source-Software, um Gesundheitsdaten zu erheben, zu standardisieren und zu analysieren.",
+      ),
     },
+  ];
 
-    // -- Product page --------------------------------------------------------------------------
+  const about: Doc[] = [
     {
-      _id: COLLECT_EN,
-      _type: "page",
+      _id: ABOUT.en,
+      _type: "aboutPage",
       language: "en",
-      pageType: "product",
-      product: ref(PRODUCT),
-      sections: [
-        hero({
-          heading: "{product:collect}: Your Study. Your Participants. One Platform.",
-          text: "{product:collect} lets you simultaneously collect multimodal patient-reported and sensor data and integrates it seamlessly into a unified dataset.",
-          image: image(
-            studySetup,
-            "{product:collect} study setup in the web app (placeholder image)",
-          ),
-        }),
-        textWithImage({
-          heading: "Set up and manage your studies in our web app",
-          body: [
-            block("With ", productName(PRODUCT), ", research teams can:"),
-            bullet("Set up an entire study within minutes using a no-coding configuration wizard"),
-            bullet("Keep track of participation and explore point-in-time data"),
-            bullet("Download study data for further analysis or access it at any time"),
-          ],
-          image: image(
-            studySetup,
-            "{product:collect} study setup in the web app (placeholder image)",
-          ),
-        }),
-        textWithImage({
-          heading: "Your study participants collect data in a mobile app",
-          body: [
-            bullet("Manage study participation by interacting with a single app"),
-            bullet("Simplify device connection with a step-by-step guide"),
-            bullet("Engage participants with configurable notifications and in-app messages"),
-          ],
-          image: image(participantApp, "{product:collect} participant app (placeholder image)"),
-          imagePlacement: "start",
-        }),
-        callToAction({
-          heading: "Want to run your next study with {product:collect}?",
-          text: "Dummy: a contact form is not part of this case study.",
-          action: pageLink(ABOUT_EN, "Learn more about Data4Life"),
-        }),
-      ],
-      seo: {
-        _type: "seo",
-        seoTitle: "{product:collect} | Data4Life",
-        seoDescription:
-          "Easily collect data from sensors and wearable devices in your digital health studies with {product:collect}.",
-      },
-    },
-    {
-      _id: COLLECT_DE,
-      _type: "page",
-      language: "de",
-      pageType: "product",
-      product: ref(PRODUCT),
-      sections: [
-        hero({
-          heading: "{product:collect}: Ihre Studie. Ihre Teilnehmenden. Eine Plattform.",
-          text: "Mit {product:collect} erheben Sie gleichzeitig multimodale Patienten- und Sensordaten und führen sie in einem einheitlichen Datensatz zusammen.",
-          image: image(
-            studySetup,
-            "Studien-Setup in der {product:collect} Web-App (Platzhalterbild)",
-          ),
-        }),
-        textWithImage({
-          heading: "Studien in unserer Web-App aufsetzen und verwalten",
-          body: [
-            block("Mit ", productName(PRODUCT), " können Forschungsteams:"),
-            bullet("Eine ganze Studie in wenigen Minuten ohne Programmierung einrichten"),
-            bullet("Die Teilnahme verfolgen und aktuelle Daten auswerten"),
-            bullet("Studiendaten jederzeit für weitere Analysen herunterladen"),
-          ],
-          image: image(
-            studySetup,
-            "Studien-Setup in der {product:collect} Web-App (Platzhalterbild)",
-          ),
-        }),
-        callToAction({
-          heading: "Ihre nächste Studie mit {product:collect}?",
-          text: "Dummy: Ein Kontaktformular ist nicht Teil dieser Fallstudie.",
-          action: pageLink(ABOUT_DE, "Mehr über Data4Life"),
-        }),
-      ],
-      seo: {
-        _type: "seo",
-        seoTitle: "{product:collect} | Data4Life",
-        seoDescription:
-          "Erheben Sie mit {product:collect} einfach Daten aus Sensoren und Wearables in Ihren digitalen Gesundheitsstudien.",
-      },
-    },
-
-    // -- About us ------------------------------------------------------------------------------
-    {
-      _id: ABOUT_EN,
-      _type: "page",
-      language: "en",
-      pageType: "standard",
       title: "About us",
-      slug: {_type: "slug", current: "about"},
+      slug: slug("about"),
       sections: [
         hero({
           heading: "We are Data4Life",
@@ -480,9 +369,9 @@ async function buildDocuments(): Promise<Doc[]> {
           body: [
             block(
               "Data4Life develops open science solutions for real-world health data, serving academia, pharmaceutical research, and global health authorities. Through our solutions ",
-              productName(PRODUCT),
+              productName(COLLECT.en),
               " and ",
-              productName(PRODUCT_D2E),
+              productName(D2E.en),
               ", we support the full workflow from real-world data capture and standardization to evidence generation.",
             ),
             block(
@@ -497,38 +386,22 @@ async function buildDocuments(): Promise<Doc[]> {
           intro: "Every figure links to its source.",
           items: aboutStats("en"),
         }),
-        productCards({
-          heading: "Our solutions",
-          cards: [
-            productCard(
-              PRODUCT,
-              "Collect multimodal patient-reported and sensor data in one platform.",
-            ),
-            productCard(
-              PRODUCT_D2E,
-              "Standardize and analyze healthcare data in one integrated workspace.",
-            ),
-          ],
-        }),
         callToAction({
           heading: "Join our team",
           text: "One vision, one team and a single clear mission to make a difference together.",
-          action: pageLink(CAREERS_EN),
+          action: pageLink(JOBS.en),
         }),
       ],
-      seo: {
-        _type: "seo",
-        seoDescription:
-          "Data4Life is a nonprofit digital health organization in Potsdam, Berlin and Singapore, supported by the Hasso Plattner Foundation.",
-      },
+      seo: seo(
+        "Data4Life is a nonprofit digital health organization in Potsdam, Berlin and Singapore, supported by the Hasso Plattner Foundation.",
+      ),
     },
     {
-      _id: ABOUT_DE,
-      _type: "page",
+      _id: ABOUT.de,
+      _type: "aboutPage",
       language: "de",
-      pageType: "standard",
       title: "Über uns",
-      slug: {_type: "slug", current: "unternehmen"},
+      slug: slug("unternehmen"),
       sections: [
         hero({
           heading: "Wir sind Data4Life",
@@ -540,9 +413,9 @@ async function buildDocuments(): Promise<Doc[]> {
           body: [
             block(
               "Data4Life entwickelt Open-Science-Lösungen für Real-World-Gesundheitsdaten. Mit ",
-              productName(PRODUCT),
+              productName(COLLECT.de),
               " und ",
-              productName(PRODUCT_D2E),
+              productName(D2E.de),
               " unterstützen wir den gesamten Weg von der Datenerhebung bis zur Evidenz.",
             ),
             block(
@@ -560,24 +433,64 @@ async function buildDocuments(): Promise<Doc[]> {
         callToAction({
           heading: "Werden Sie Teil unseres Teams",
           text: "Eine Vision, ein Team und eine klare Mission: gemeinsam etwas bewegen.",
-          action: pageLink(CAREERS_DE),
+          action: pageLink(JOBS.de),
         }),
       ],
-      seo: {
-        _type: "seo",
-        seoDescription:
-          "Data4Life ist eine gemeinnützige Digital-Health-Organisation in Potsdam, Berlin und Singapur, gefördert von der Hasso Plattner Foundation.",
-      },
+      seo: seo(
+        "Data4Life ist eine gemeinnützige Digital-Health-Organisation in Potsdam, Berlin und Singapur, gefördert von der Hasso Plattner Foundation.",
+      ),
     },
+  ];
 
-    // -- Careers -------------------------------------------------------------------------------
+  const products: Doc[] = [
     {
-      _id: CAREERS_EN,
-      _type: "page",
+      _id: PRODUCTS.en,
+      _type: "productsPage",
       language: "en",
-      pageType: "standard",
+      title: "Solutions",
+      slug: slug("solutions"),
+      sections: [
+        hero({
+          heading: "Our solutions",
+          text: "Open-source software for every step from real-world data capture to evidence generation.",
+        }),
+        // No cards picked: lists every product page in English automatically
+        productCards({}),
+        callToAction({
+          heading: "Want to know who builds them?",
+          action: pageLink(ABOUT.en, "Learn more about Data4Life"),
+        }),
+      ],
+      seo: seo("Data4Life's open-source solutions for clinical and real-world health research."),
+    },
+    {
+      _id: PRODUCTS.de,
+      _type: "productsPage",
+      language: "de",
+      title: "Lösungen",
+      slug: slug("loesungen"),
+      sections: [
+        hero({
+          heading: "Unsere Lösungen",
+          text: "Open-Source-Software für jeden Schritt von der Datenerhebung bis zur Evidenz.",
+        }),
+        productCards({}),
+        callToAction({
+          heading: "Wer steckt dahinter?",
+          action: pageLink(ABOUT.de, "Mehr über Data4Life"),
+        }),
+      ],
+      seo: seo("Die Open-Source-Lösungen von Data4Life für klinische und Real-World-Forschung."),
+    },
+  ];
+
+  const jobs: Doc[] = [
+    {
+      _id: JOBS.en,
+      _type: "jobsPage",
+      language: "en",
       title: "Careers",
-      slug: {_type: "slug", current: "careers"},
+      slug: slug("careers"),
       sections: [
         hero({
           heading: "Join our team",
@@ -598,23 +511,16 @@ async function buildDocuments(): Promise<Doc[]> {
           intro: "Dummy: these roles are made up for the case study.",
           emptyText: "There are no open positions right now.",
         }),
-        callToAction({
-          heading: "Want to know more about us first?",
-          action: pageLink(ABOUT_EN),
-        }),
+        callToAction({heading: "Want to know more about us first?", action: pageLink(ABOUT.en)}),
       ],
-      seo: {
-        _type: "seo",
-        seoDescription: "Join Data4Life in Berlin, Potsdam or Singapore.",
-      },
+      seo: seo("Join Data4Life in Berlin, Potsdam or Singapore."),
     },
     {
-      _id: CAREERS_DE,
-      _type: "page",
+      _id: JOBS.de,
+      _type: "jobsPage",
       language: "de",
-      pageType: "standard",
       title: "Karriere",
-      slug: {_type: "slug", current: "karriere"},
+      slug: slug("karriere"),
       sections: [
         hero({
           heading: "Werden Sie Teil unseres Teams",
@@ -639,178 +545,375 @@ async function buildDocuments(): Promise<Doc[]> {
         }),
         callToAction({
           heading: "Möchten Sie uns erst besser kennenlernen?",
-          action: pageLink(ABOUT_DE),
+          action: pageLink(ABOUT.de),
         }),
       ],
-      seo: {
-        _type: "seo",
-        seoDescription: "Arbeiten bei Data4Life in Berlin, Potsdam oder Singapur.",
-      },
+      seo: seo("Arbeiten bei Data4Life in Berlin, Potsdam oder Singapur."),
     },
   ];
 
-  // -- Jobs (dummy) --------------------------------------------------------------------------
-  const jobs: Doc[] = [
+  // -- Product details -----------------------------------------------------------------------
+  const productDetails: Doc[] = [
     {
-      _id: "job-frontend-en",
-      _type: "job",
+      _id: COLLECT.en,
+      _type: "productDetail",
       language: "en",
+      name: "D4L Collect",
+      tokenKey: "collect",
+      slug: slug("d4l-collect"),
+      summary: "Collect multimodal patient-reported and sensor data in one platform.",
+      logo: image(collectLogo, "{product:collect} logo"),
+      sections: [
+        hero({
+          heading: "{product:collect}: Your Study. Your Participants. One Platform.",
+          text: "{product:collect} lets you simultaneously collect multimodal patient-reported and sensor data and integrates it seamlessly into a unified dataset.",
+          image: image(
+            studySetup,
+            "{product:collect} study setup in the web app (placeholder image)",
+          ),
+        }),
+        textWithImage({
+          heading: "Set up and manage your studies in our web app",
+          body: [
+            block("With ", productName(COLLECT.en), ", research teams can:"),
+            bullet("Set up an entire study within minutes using a no-coding configuration wizard"),
+            bullet("Keep track of participation and explore point-in-time data"),
+            bullet("Download study data for further analysis or access it at any time"),
+          ],
+          image: image(
+            studySetup,
+            "{product:collect} study setup in the web app (placeholder image)",
+          ),
+        }),
+        textWithImage({
+          heading: "Your study participants collect data in a mobile app",
+          body: [
+            bullet("Manage study participation by interacting with a single app"),
+            bullet("Simplify device connection with a step-by-step guide"),
+            bullet("Engage participants with configurable notifications and in-app messages"),
+          ],
+          image: image(participantApp, "{product:collect} participant app (placeholder image)"),
+          imagePlacement: "start",
+        }),
+        callToAction({
+          heading: "Want to run your next study with {product:collect}?",
+          text: "Dummy: a contact form is not part of this case study.",
+          action: pageLink(ABOUT.en, "Learn more about Data4Life"),
+        }),
+      ],
+      seo: seo(
+        "Easily collect data from sensors and wearable devices in your digital health studies with {product:collect}.",
+        "{product:collect} | Data4Life",
+      ),
+    },
+    {
+      _id: COLLECT.de,
+      _type: "productDetail",
+      language: "de",
+      name: "D4L Collect",
+      tokenKey: "collect",
+      slug: slug("d4l-collect"),
+      summary: "Multimodale Patienten- und Sensordaten auf einer Plattform erheben.",
+      logo: image(collectLogo, "{product:collect} Logo"),
+      sections: [
+        hero({
+          heading: "{product:collect}: Ihre Studie. Ihre Teilnehmenden. Eine Plattform.",
+          text: "Mit {product:collect} erheben Sie gleichzeitig multimodale Patienten- und Sensordaten und führen sie in einem einheitlichen Datensatz zusammen.",
+          image: image(
+            studySetup,
+            "Studien-Setup in der {product:collect} Web-App (Platzhalterbild)",
+          ),
+        }),
+        textWithImage({
+          heading: "Studien in unserer Web-App aufsetzen und verwalten",
+          body: [
+            block("Mit ", productName(COLLECT.de), " können Forschungsteams:"),
+            bullet("Eine ganze Studie in wenigen Minuten ohne Programmierung einrichten"),
+            bullet("Die Teilnahme verfolgen und aktuelle Daten auswerten"),
+            bullet("Studiendaten jederzeit für weitere Analysen herunterladen"),
+          ],
+          image: image(
+            studySetup,
+            "Studien-Setup in der {product:collect} Web-App (Platzhalterbild)",
+          ),
+        }),
+        callToAction({
+          heading: "Ihre nächste Studie mit {product:collect}?",
+          text: "Dummy: Ein Kontaktformular ist nicht Teil dieser Fallstudie.",
+          action: pageLink(ABOUT.de, "Mehr über Data4Life"),
+        }),
+      ],
+      seo: seo(
+        "Erheben Sie mit {product:collect} einfach Daten aus Sensoren und Wearables in Ihren digitalen Gesundheitsstudien.",
+        "{product:collect} | Data4Life",
+      ),
+    },
+    {
+      _id: D2E.en,
+      _type: "productDetail",
+      language: "en",
+      name: "Data2Evidence",
+      tokenKey: "data2evidence",
+      slug: slug("data2evidence"),
+      summary:
+        "Transform source data into the OMOP Common Data Model, run analyses, and generate reproducible real-world evidence in one workspace.",
+      logo: image(d2eLogo, "{product:data2evidence} logo"),
+      sections: [
+        hero({
+          heading: "{product:data2evidence}: From source data to evidence",
+          text: "Standardize and analyze healthcare data in one integrated workspace, built on the OMOP Common Data Model.",
+          image: image(ecosystem, "Illustration of an interoperable research ecosystem"),
+        }),
+        callToAction({
+          heading: "Collect your own study data?",
+          text: "Dummy: shortened page for the case study.",
+          action: pageLink(COLLECT.en),
+        }),
+      ],
+      seo: seo(
+        "Standardize and analyze healthcare data with {product:data2evidence}, built on the OMOP Common Data Model.",
+      ),
+    },
+    {
+      _id: D2E.de,
+      _type: "productDetail",
+      language: "de",
+      name: "Data2Evidence",
+      tokenKey: "data2evidence",
+      slug: slug("data2evidence"),
+      summary:
+        "Quelldaten in das OMOP Common Data Model überführen, analysieren und reproduzierbare Real-World-Evidenz erzeugen.",
+      logo: image(d2eLogo, "{product:data2evidence} Logo"),
+      sections: [
+        hero({
+          heading: "{product:data2evidence}: Von Quelldaten zur Evidenz",
+          text: "Gesundheitsdaten in einem Arbeitsbereich standardisieren und analysieren, auf Basis des OMOP Common Data Model.",
+          image: image(ecosystem, "Illustration eines interoperablen Forschungs-Ökosystems"),
+        }),
+        callToAction({
+          heading: "Eigene Studiendaten erheben?",
+          text: "Dummy: gekürzte Seite für die Fallstudie.",
+          action: pageLink(COLLECT.de),
+        }),
+      ],
+      seo: seo(
+        "Gesundheitsdaten mit {product:data2evidence} standardisieren und analysieren, auf Basis des OMOP Common Data Model.",
+      ),
+    },
+  ];
+
+  // -- Job details (dummy) -------------------------------------------------------------------
+  const job = (
+    id: string,
+    language: Lang,
+    fields: {
+      title: string;
+      slug: string;
+      department: string;
+      location: string;
+      employmentType: string;
+      summary: string;
+      description: object[];
+    },
+  ): Doc => ({
+    _id: id,
+    _type: "jobDetail",
+    language,
+    ...fields,
+    slug: slug(fields.slug),
+    applyUrl: JOBS_URL,
+  });
+
+  const jobDetails: Doc[] = [
+    job(JOB_FRONTEND.en, "en", {
       title: "Senior Frontend Engineer (Dummy)",
+      slug: "senior-frontend-engineer",
       department: "Product Development & Engineering",
       location: "Berlin",
       employmentType: "fullTime",
       summary:
         "Dummy role: build the web interfaces of our research platforms with React and TypeScript.",
-      applyUrl: JOBS_URL,
-    },
-    {
-      _id: "job-frontend-de",
-      _type: "job",
-      language: "de",
+      description: [
+        heading("What you will do"),
+        bullet("Build the researcher workspace of ", productName(COLLECT.en)),
+        bullet("Work closely with design, product and research teams"),
+        heading("What you bring"),
+        bullet("Several years of experience with React and TypeScript"),
+        bullet("Care for accessibility and good user experience"),
+      ],
+    }),
+    job(JOB_FRONTEND.de, "de", {
       title: "Senior Frontend Engineer (Dummy)",
+      slug: "senior-frontend-engineer",
       department: "Produktentwicklung & Engineering",
       location: "Berlin",
       employmentType: "fullTime",
       summary:
         "Dummy-Stelle: Sie entwickeln die Web-Oberflächen unserer Forschungsplattformen mit React und TypeScript.",
-      applyUrl: JOBS_URL,
-    },
-    {
-      _id: "job-product-manager-en",
-      _type: "job",
-      language: "en",
+      description: [
+        heading("Ihre Aufgaben"),
+        bullet("Sie entwickeln den Arbeitsbereich für Forschende in ", productName(COLLECT.de)),
+        bullet("Sie arbeiten eng mit Design, Produkt und Forschung zusammen"),
+        heading("Ihr Profil"),
+        bullet("Mehrere Jahre Erfahrung mit React und TypeScript"),
+        bullet("Ein Auge für Barrierefreiheit und gute Nutzererfahrung"),
+      ],
+    }),
+    job(JOB_PM.en, "en", {
       title: "Product Manager, {product:collect} (Dummy)",
+      slug: "product-manager",
       department: "Product Development & Engineering",
       location: "Potsdam",
       employmentType: "fullTime",
       summary: "Dummy role: shape the roadmap of {product:collect} together with research teams.",
-      applyUrl: JOBS_URL,
-    },
-    {
-      _id: "job-product-manager-de",
-      _type: "job",
-      language: "de",
+      description: [
+        heading("What you will do"),
+        bullet("Own the roadmap of ", productName(COLLECT.en)),
+        bullet("Talk to research teams and turn their needs into features"),
+      ],
+    }),
+    job(JOB_PM.de, "de", {
       title: "Product Manager, {product:collect} (Dummy)",
+      slug: "product-manager",
       department: "Produktentwicklung & Engineering",
       location: "Potsdam",
       employmentType: "fullTime",
       summary:
         "Dummy-Stelle: Sie gestalten die Roadmap von {product:collect} gemeinsam mit Forschungsteams.",
-      applyUrl: JOBS_URL,
-    },
-    {
-      _id: "job-communications-en",
-      _type: "job",
-      language: "en",
+      description: [
+        heading("Ihre Aufgaben"),
+        bullet("Sie verantworten die Roadmap von ", productName(COLLECT.de)),
+        bullet("Sie sprechen mit Forschungsteams und machen aus ihren Bedürfnissen Funktionen"),
+      ],
+    }),
+    job(JOB_COMMS.en, "en", {
       title: "Communications Manager (Dummy)",
+      slug: "communications-manager",
       department: "Communications & Marketing",
       location: "Singapore",
       employmentType: "partTime",
       summary: "Dummy role: tell the story of our nonprofit work across the Asia region.",
-      applyUrl: JOBS_URL,
-    },
-    {
-      _id: "job-communications-de",
-      _type: "job",
-      language: "de",
+      description: [
+        heading("What you will do"),
+        bullet("Plan and write content for our website and social channels"),
+      ],
+    }),
+    job(JOB_COMMS.de, "de", {
       title: "Communications Manager (Dummy)",
+      slug: "communications-manager",
       department: "Kommunikation & Marketing",
       location: "Singapur",
       employmentType: "partTime",
       summary: "Dummy-Stelle: Sie erzählen die Geschichte unserer gemeinnützigen Arbeit in Asien.",
-      applyUrl: JOBS_URL,
-    },
+      description: [
+        heading("Ihre Aufgaben"),
+        bullet("Sie planen und schreiben Inhalte für Website und soziale Kanäle"),
+      ],
+    }),
   ];
 
-  const about = (language: string, value: string) => ({
+  // -- Site Settings -------------------------------------------------------------------------
+  const aboutLine = (language: Lang, value: string) => ({
     _key: key(),
     _type: "internationalizedArrayTextValue",
     language,
     value,
   });
+  const navItems = (ids: string[]) => ids.map((id) => ({...ref(id), _key: key()}));
 
   const settings: Doc = {
     _id: "siteSettings",
     _type: "siteSettings",
     organisationName: "Data4Life",
     about: [
-      about(
+      aboutLine(
         "en",
         "Data4Life is a nonprofit digital health organisation, funded by the Hasso Plattner Foundation, developing open-source software for clinical research.",
       ),
-      about(
+      aboutLine(
         "de",
         "Data4Life ist eine gemeinnützige Digital-Health-Organisation, gefördert von der Hasso Plattner Foundation, die Open-Source-Software für die klinische Forschung entwickelt.",
       ),
     ],
     primaryColor: {_type: "simplerColor", label: "Data4Life blue (placeholder)", value: "#1F4E8C"},
     logo: image(siteLogo, "Data4Life logo (placeholder)"),
-    // English pages; each language shows its own translation
-    headerNavigation: [COLLECT_EN, ABOUT_EN, CAREERS_EN].map((id) => ({...ref(id), _key: key()})),
-    footerNavigation: [ABOUT_EN, CAREERS_EN].map((id) => ({...ref(id), _key: key()})),
+    // English pages; each language shows its own version
+    headerNavigation: navItems([PRODUCTS.en, COLLECT.en, ABOUT.en, JOBS.en]),
+    footerNavigation: navItems([ABOUT.en, JOBS.en]),
   };
 
   return [
+    ...home,
+    ...about,
     ...products,
-    ...pages,
     ...jobs,
+    ...productDetails,
+    ...jobDetails,
     settings,
-    translationMetadata("translation-home", "page", {en: HOME_EN, de: HOME_DE}),
-    translationMetadata("translation-collect", "page", {en: COLLECT_EN, de: COLLECT_DE}),
-    translationMetadata("translation-about", "page", {en: ABOUT_EN, de: ABOUT_DE}),
-    translationMetadata("translation-careers", "page", {en: CAREERS_EN, de: CAREERS_DE}),
-    translationMetadata("translation-job-frontend", "job", {
-      en: "job-frontend-en",
-      de: "job-frontend-de",
-    }),
-    translationMetadata("translation-job-product-manager", "job", {
-      en: "job-product-manager-en",
-      de: "job-product-manager-de",
-    }),
-    translationMetadata("translation-job-communications", "job", {
-      en: "job-communications-en",
-      de: "job-communications-de",
-    }),
+    translationMetadata("translation-home", "home", HOME),
+    translationMetadata("translation-about", "aboutPage", ABOUT),
+    translationMetadata("translation-products", "productsPage", PRODUCTS),
+    translationMetadata("translation-jobs", "jobsPage", JOBS),
+    translationMetadata("translation-collect", "productDetail", COLLECT),
+    translationMetadata("translation-data2evidence", "productDetail", D2E),
+    translationMetadata("translation-job-frontend", "jobDetail", JOB_FRONTEND),
+    translationMetadata("translation-job-product-manager", "jobDetail", JOB_PM),
+    translationMetadata("translation-job-communications", "jobDetail", JOB_COMMS),
     // Old URLs on data4life.care → new pages. The homepages (/en/, /de/) keep their path;
     // proxy.ts drops the trailing slash.
-    redirect("redirect-old-collect-en", "/en/our-solutions/d4l-collect", COLLECT_EN),
-    redirect("redirect-old-collect-de", "/de/unsere-loesungen/d4l-collect", COLLECT_DE),
-    redirect("redirect-old-about-en", "/en/about-us", ABOUT_EN),
-    redirect("redirect-old-about-de", "/de/ueber-uns", ABOUT_DE),
-    redirect("redirect-old-jobs-en", "/en/jobs", CAREERS_EN),
-    redirect("redirect-old-jobs-de", "/de/jobs", CAREERS_DE),
+    redirect("redirect-old-collect-en", "/en/our-solutions/d4l-collect", COLLECT.en),
+    redirect("redirect-old-collect-de", "/de/unsere-loesungen/d4l-collect", COLLECT.de),
+    redirect("redirect-old-about-en", "/en/about-us", ABOUT.en),
+    redirect("redirect-old-about-de", "/de/ueber-uns", ABOUT.de),
+    redirect("redirect-old-jobs-en", "/en/jobs", JOBS.en),
+    redirect("redirect-old-jobs-de", "/de/jobs", JOBS.de),
   ];
+}
+
+/** --reset: auto-created redirects, documents of removed types and their translation links. */
+async function findLeftovers(): Promise<string[]> {
+  return client.fetch(
+    `*[
+      (_type == "redirect" && autoCreated == true) ||
+      _type in $removedTypes ||
+      (_type == "translation.metadata" && count(schemaTypes[@ in $removedTypes]) > 0)
+    ]._id`,
+    {removedTypes},
+  );
 }
 
 async function main() {
   const documents = await buildDocuments();
-  const transaction = client.transaction();
 
+  // 1. Write the seeded documents. In reset mode this also replaces every reference to
+  //    the old documents (redirects, navigation), so step 2 can delete them.
+  const write = client.transaction();
   for (const document of documents) {
     if (reset) {
-      transaction.createOrReplace(document);
+      write.createOrReplace(document);
       // Drop unpublished edits, so the Studio shows the seeded version
-      transaction.delete(`drafts.${document._id}`);
+      write.delete(`drafts.${document._id}`);
     } else {
-      transaction.createIfNotExists(document);
+      write.createIfNotExists(document);
     }
   }
-
-  if (reset) {
-    const autoRedirects = await client.fetch<string[]>(
-      `*[_type == "redirect" && autoCreated == true]._id`,
-    );
-    autoRedirects.forEach((id: string) => transaction.delete(id));
-    console.log(`Removing ${autoRedirects.length} automatically created redirect(s).`);
-  }
-
-  const result = await transaction.commit();
+  const written = await write.commit();
   console.log(
     reset
       ? `Reset ${documents.length} documents to the seeded content.`
       : `Seeded ${documents.length} documents (existing ones left untouched).`,
-    result.transactionId,
+    written.transactionId,
   );
+
+  if (!reset) return;
+
+  // 2. Remove leftovers
+  const leftovers: string[] = await findLeftovers();
+  if (leftovers.length === 0) return;
+  const cleanup = client.transaction();
+  leftovers.forEach((id) => cleanup.delete(id));
+  await cleanup.commit();
+  console.log(`Deleted ${leftovers.length} leftover document(s):`, leftovers.join(", "));
 }
 
 main().catch((error) => {

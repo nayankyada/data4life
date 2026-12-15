@@ -1,9 +1,11 @@
 import {siteSettings} from "./siteSettings";
-import {page} from "./page";
-import {product} from "./product";
-import {job} from "./job";
+import {aboutPage, home, jobsPage, productsPage} from "./fixedPages";
+import {productDetail} from "./productDetail";
+import {jobDetail} from "./jobDetail";
 import {redirect} from "./redirect";
 
 export const singletons = [siteSettings];
-export const multiTypes = [page, product, job, redirect];
-export const documents = [...singletons, ...multiTypes];
+/** Once per language (validated), see lib/pageTypes.ts. */
+export const fixedPages = [home, aboutPage, productsPage, jobsPage];
+export const multiTypes = [productDetail, jobDetail, redirect];
+export const documents = [...singletons, ...fixedPages, ...multiTypes];

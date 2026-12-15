@@ -1,7 +1,7 @@
 import {Briefcase} from "lucide-react";
 import {defineField, defineType} from "sanity";
 
-/** Lists all published jobs in the page's language. */
+/** Lists all published job pages in the page's language, linking to each. */
 export const jobList = defineType({
   name: "jobList",
   title: "Job list",

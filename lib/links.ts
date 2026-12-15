@@ -3,12 +3,14 @@ import {buildPagePath} from "./paths";
 
 /** The fields every page reference carries (see `pageRef` in sanity/lib/query.ts). */
 export type PageRef = {
+  _id: string;
+  _type: string;
   language: string | null;
-  pageType: string | null;
-  title?: string | null;
+  /** Product pages: the product name. */
+  title: string | null;
   slug: string | null;
-  productName?: string | null;
-  productSlug: string | null;
+  /** Detail pages: slug of their listing page (Products / Jobs) in the same language. */
+  parentSlug: string | null;
 };
 
 export type LinkData = {
@@ -19,21 +21,15 @@ export type LinkData = {
   page: PageRef | null;
 };
 
-/** URL of a page, from its type: /en, /en/solutions/{product}, /en/{slug}. */
+/** URL of a page: /en, /en/{slug} or /en/{listing slug}/{slug}. */
 export function getPagePath(page: PageRef | null | undefined): string | null {
   if (!page) return null;
   return buildPagePath({
+    _type: stegaClean(page._type),
     language: stegaClean(page.language),
-    pageType: stegaClean(page.pageType),
     slug: stegaClean(page.slug),
-    productSlug: stegaClean(page.productSlug),
+    parentSlug: stegaClean(page.parentSlug),
   });
-}
-
-/** Product pages are titled by their product, so a rename changes them too. */
-export function getPageTitle(page: Pick<PageRef, "pageType" | "title" | "productName">): string {
-  const title = stegaClean(page.pageType) === "product" ? page.productName : page.title;
-  return title ?? "";
 }
 
 /** href + label for a link field. Page links without a label use the page's title. */
@@ -49,24 +45,24 @@ export function resolveLink(link: LinkData | null | undefined) {
   if (!href || !link.page) return null;
   return {
     href,
-    label: link.label || getPageTitle(link.page),
+    label: link.label || link.page.title || "",
     newTab: Boolean(link.openInNewTab),
   };
 }
 
 export type NavItemData = {
-  _key: string;
-  page: PageRef | null;
-  translation: PageRef | null;
+  _key: string | null;
+  page: (PageRef & {translations: (PageRef | null)[] | null}) | null;
 };
 
 /**
- * Navigation items point at a page in any language: use it if it is in `locale`,
- * otherwise its translation. Items with no page in this language are skipped.
+ * Navigation items point at a page in any language: show its version in `locale`.
+ * Items with no page in this language are skipped.
  */
 export function resolveNavItem(item: NavItemData, locale: string) {
-  const page = stegaClean(item.page?.language) === locale ? item.page : item.translation;
+  const versions = [item.page, ...(item.page?.translations ?? [])];
+  const page = versions.find((version) => stegaClean(version?.language) === locale);
   const href = getPagePath(page);
   if (!page || !href) return null;
-  return {key: item._key, href, label: getPageTitle(page)};
+  return {key: item._key ?? page._id, href, label: page.title ?? ""};
 }

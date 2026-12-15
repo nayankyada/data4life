@@ -4,7 +4,7 @@ import type {Seo} from "@/sanity.types";
 import type {Settings} from "@/sanity/lib/settings";
 import {urlForImage} from "@/sanity/lib/image";
 import {defaultLocale} from "@/i18n/languages";
-import {getPagePath, getPageTitle, type PageRef} from "./links";
+import {getPagePath, type PageRef} from "./links";
 
 type PageWithSeo = PageRef & {
   seo: Seo | null;
@@ -50,13 +50,13 @@ export function buildSiteMetadata(settings: Settings | null, locale: string): Me
 }
 
 /**
- * Per page. Title and description fall back to the page title / product name and the
+ * Per page. Title and description fall back to the page title (product name) and the
  * "About" line, so SEO follows a product rename. hreflang alternates come from the
  * page's translations (the language switch uses them too).
  */
 export function buildPageMetadata(page: PageWithSeo, settings: Settings | null): Metadata {
   const seoTitle = stegaClean(page.seo?.seoTitle);
-  const pageTitle = stegaClean(getPageTitle(page));
+  const pageTitle = stegaClean(page.title) ?? "";
   const description =
     stegaClean(page.seo?.seoDescription) || stegaClean(settings?.about) || undefined;
   const path = getPagePath(page) ?? undefined;
@@ -70,12 +70,12 @@ export function buildPageMetadata(page: PageWithSeo, settings: Settings | null):
   if (languages[defaultLocale]) languages["x-default"] = languages[defaultLocale];
 
   const image = shareImage(settings, page.seo?.seoImage);
-  const ogTitle = seoTitle || (stegaClean(page.pageType) === "home" ? undefined : pageTitle);
+  const isHome = stegaClean(page._type) === "home";
+  const ogTitle = seoTitle || (isHome ? undefined : pageTitle);
 
   // A written SEO title is used as is. Otherwise "{page title} | {organisation}", and just
   // the organisation name on the homepage (the layout's title template does not reach it).
   const organisation = stegaClean(settings?.organisationName) || "Data4Life";
-  const isHome = stegaClean(page.pageType) === "home";
   const title = seoTitle ? {absolute: seoTitle} : isHome ? {absolute: organisation} : pageTitle;
 
   return {

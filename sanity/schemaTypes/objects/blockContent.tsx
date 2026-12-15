@@ -5,7 +5,7 @@ export const commonRichFields = [
   {
     title: "Block",
     type: "block",
-    // Inline product name: shows the product's current name wherever it is used
+    // Inline product name: shows the product's current name (in this language) wherever it is used
     of: [
       defineArrayMember({
         name: "productName",
@@ -16,7 +16,13 @@ export const commonRichFields = [
           defineField({
             name: "product",
             type: "reference",
-            to: [{type: "product"}],
+            to: [{type: "productDetail"}],
+            options: {
+              filter: ({document}) =>
+                document?.language
+                  ? {filter: "language == $language", params: {language: document.language}}
+                  : {},
+            },
             validation: (rule) => rule.required(),
           }),
         ],

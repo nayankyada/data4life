@@ -1,5 +1,6 @@
 import {LinkIcon} from "lucide-react";
 import {defineField, defineType} from "sanity";
+import {pageTypes} from "../../../lib/pageTypes";
 
 type LinkParent = {linkType?: "internal" | "external"};
 
@@ -29,7 +30,7 @@ export default defineType({
     defineField({
       name: "page",
       type: "reference",
-      to: [{type: "page"}],
+      to: pageTypes.map((type) => ({type})),
       description:
         "Links follow the page, so they keep working when its slug changes. Only pages in this document's language are listed.",
       hidden: ({parent}) => !isInternal(parent),
@@ -77,7 +78,7 @@ export default defineType({
       label: "label",
       linkType: "linkType",
       pageTitle: "page.title",
-      productName: "page.product.name",
+      productName: "page.name",
       url: "url",
     },
     prepare({label, linkType, pageTitle, productName, url}) {

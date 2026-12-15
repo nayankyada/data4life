@@ -48,7 +48,7 @@ export default defineConfig({
   schema: {
     types: schemaTypes,
     // Hide singleton templates, and the language-less default template of translated types
-    // (the translation plugin adds per-language ones, e.g. "page-en", "page-de").
+    // (the translation plugin adds per-language ones, e.g. "aboutPage-en", "aboutPage-de").
     templates: (templates) =>
       templates.filter(
         ({id, schemaType}) =>

@@ -13,8 +13,8 @@ export async function ProductCards({section}: {section: SectionOf<"productCards"
       {section.intro ? <p>{section.intro}</p> : null}
       <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {section.cards?.map((card) => {
-          const name = card.product?.name ?? "";
-          const href = getPagePath(card.page);
+          const name = card.product?.title ?? "";
+          const href = getPagePath(card.product);
           return (
             <li key={card._key} className="flex flex-col gap-3 rounded-lg border p-6">
               {card.product?.logo?.asset ? (

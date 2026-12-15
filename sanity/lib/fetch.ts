@@ -14,14 +14,18 @@ type FetchArgs = {
 
 /**
  * sanityFetch + product name replacement: every "{product:key}" in any string of the
- * result becomes that product's current name. Both fetches are live, so renaming a
- * product updates every page that mentions it.
+ * result becomes that product's current name in `params.language`. Both fetches are live,
+ * so renaming a product updates every page that mentions it.
  */
 export async function fetchContent<T>({query, params = {}, stega}: FetchArgs): Promise<T> {
   const stegaOption = stega === undefined ? {} : {stega};
   const [{data}, {data: products}] = await Promise.all([
     sanityFetch<T>({query, params, ...stegaOption}),
-    sanityFetch<ProductTokensQueryResult>({query: productTokensQuery, stega: false}),
+    sanityFetch<ProductTokensQueryResult>({
+      query: productTokensQuery,
+      params: {language: params.language ?? null},
+      stega: false,
+    }),
   ]);
 
   const names = new Map(

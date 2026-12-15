@@ -2,33 +2,35 @@ import type {Metadata} from "next";
 import {notFound} from "next/navigation";
 import {hasLocale} from "next-intl";
 import {setRequestLocale} from "next-intl/server";
-import type {ProductPageQueryResult, StandardPageQueryResult} from "@/sanity.types";
-import {productPageQuery, standardPageQuery} from "@/sanity/lib/query";
+import {stegaClean} from "next-sanity";
+import type {DetailPageQueryResult, TopLevelPageQueryResult} from "@/sanity.types";
+import {detailPageQuery, topLevelPageQuery} from "@/sanity/lib/query";
 import {fetchContent} from "@/sanity/lib/fetch";
 import {routing} from "@/i18n/routing";
-import {productBasePath} from "@/lib/paths";
 import {buildPageMetadata} from "@/lib/metadata";
 import {getSettings} from "@/sanity/lib/settings";
 import {PageView} from "@/components/page/pageView";
+import {JobView} from "@/components/page/jobView";
 
 /**
- * /{locale}/{slug}                → standard page
- * /{locale}/solutions/{product}   → product page (/de/loesungen/{product} in German)
+ * Every slug comes from Sanity:
+ * /{locale}/{slug}           → About us, Products or Jobs page
+ * /{locale}/{parent}/{slug}  → product or job page, under the Products / Jobs page's slug
  */
 async function loadPage(locale: string, slug: string[], stega?: boolean) {
   if (!hasLocale(routing.locales, locale)) return null;
 
   if (slug.length === 1) {
-    return fetchContent<StandardPageQueryResult>({
-      query: standardPageQuery,
+    return fetchContent<TopLevelPageQueryResult>({
+      query: topLevelPageQuery,
       params: {language: locale, slug: slug[0]},
       stega,
     });
   }
-  if (slug.length === 2 && slug[0] === productBasePath[locale]) {
-    return fetchContent<ProductPageQueryResult>({
-      query: productPageQuery,
-      params: {language: locale, slug: slug[1]},
+  if (slug.length === 2) {
+    return fetchContent<DetailPageQueryResult>({
+      query: detailPageQuery,
+      params: {language: locale, parent: slug[0], slug: slug[1]},
       stega,
     });
   }
@@ -53,5 +55,6 @@ export default async function Page({params}: PageProps<"/[locale]/[...slug]">) {
   const page = await loadPage(locale, slug);
   if (!page) notFound();
 
+  if (stegaClean(page._type) === "jobDetail" && "location" in page) return <JobView job={page} />;
   return <PageView page={page} />;
 }
