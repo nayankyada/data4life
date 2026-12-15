@@ -2,8 +2,8 @@
 
 Next.js 16 (App Router) and Sanity 5. The Studio is embedded in the site at `/studio`. All pages exist in English and German.
 
-- **Live site:** _add link_
-- **Studio:** `/studio` on the live site (viewer access on request)
+- **Live site:** https://data4life.vercel.app
+- **Studio:** https://data4life.vercel.app/studio (viewer access on request)
 
 The project started from my own Next.js + Sanity starter, which provided the Tailwind/shadcn setup, the embedded Studio, draft mode and the image, video and rich-text components. Everything Data4Life-specific was built for this case study:
 
